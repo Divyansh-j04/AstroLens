@@ -17,10 +17,10 @@
       3,
       4,
       5,
-      8,
+      7,
       9
     ],
-    "loading_ms": 1112,
+    "loading_ms": 1109,
     "camera": {
       "home_distance": 118.53,
       "on_landing": 308.19,
@@ -162,15 +162,15 @@
   "scanning": {
     "scan_line_tops_px": [
       100,
-      104,
-      116,
-      136,
-      164,
-      199
+      105,
+      117,
+      137,
+      166,
+      206
     ],
     "scan_animation": "scan",
     "heatmap_reveal_peak_opacity": 0.9,
-    "heatmap_reveal_peak_at_ms": 440,
+    "heatmap_reveal_peak_at_ms": 375,
     "heatmap_reveal_final_opacity": 0,
     "show_heatmap_toggle_opacity": 0,
     "guesses": [
@@ -178,8 +178,8 @@
       "Jupiter 12%",
       "Uranus 5%"
     ],
-    "first_guess_visible_at_ms": 502,
-    "third_guess_visible_at_ms": 627
+    "first_guess_visible_at_ms": 438,
+    "third_guess_visible_at_ms": 625
   },
   "typed_chat": {
     "samples": 46,
@@ -198,21 +198,21 @@
       132
     ],
     "early": {
-      "t": 43,
+      "t": 40,
       "typing": "true",
       "chars": 8,
       "citations": 0,
       "sources_shown": false
     },
     "middle": {
-      "t": 626,
+      "t": 623,
       "typing": "true",
       "chars": 49,
       "citations": 0,
       "sources_shown": false
     },
     "end": {
-      "t": 1876,
+      "t": 1873,
       "typing": "false",
       "chars": 133,
       "citations": 2,

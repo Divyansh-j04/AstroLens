@@ -57,8 +57,10 @@ export default function ObjectBrowser() {
         type="button"
         data-testid="browser-tab"
         onClick={() => setOpen(true)}
-        className={`absolute top-40 z-40 rounded-l-lg sm:top-24 border border-r-0 border-white/15 bg-slate-950/40 px-2 py-4 text-xs tracking-wider text-slate-200 backdrop-blur-[14px] [writing-mode:vertical-rl] hover:bg-slate-900/60 ${
-          cardShown ? 'right-0 sm:right-[max(26%,340px)]' : 'right-0'
+        // Beside the open panel it moves left by the panel's width, with the same kind of animation as
+        // the panel (a transform, same duration and curve), so the two always move exactly together.
+        className={`absolute right-0 top-40 z-40 rounded-l-lg border border-r-0 border-white/15 bg-slate-950/40 px-2 py-4 text-xs tracking-wider text-slate-200 backdrop-blur-[14px] transition-transform duration-500 ease-out [writing-mode:vertical-rl] hover:bg-slate-900/60 sm:top-24 ${
+          cardShown ? 'sm:-translate-x-[max(26vw,340px)]' : 'translate-x-0'
         }`}
       >
         Objects

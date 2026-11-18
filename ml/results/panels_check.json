@@ -1,0 +1,10 @@
+{
+  "script": "frontend/scripts/check-panels.mjs",
+  "date": "2026-11-18",
+  "runs": 10,
+  "steps_per_run": 30,
+  "failures": [],
+  "actions_played": 295,
+  "screen_samples": 7080,
+  "passed": true
+}

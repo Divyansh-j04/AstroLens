@@ -109,16 +109,16 @@
     }
   ],
   "card_timing": {
-    "landed_ms": 1318,
-    "title_shown_ms": 1318,
-    "panel_opened_ms": 4047,
-    "title_gone_ms": 4873,
+    "landed_ms": 1304,
+    "title_shown_ms": 1304,
+    "panel_opened_ms": 4070,
+    "title_gone_ms": 4874,
     "panel_open_while_flying": false,
     "title_opacity_when_panel_opened": 1,
     "title_centre_x_px": {
       "min": 720,
       "max": 720,
-      "samples": 65
+      "samples": 66
     }
   },
   "phone": {

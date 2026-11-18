@@ -509,6 +509,7 @@ recall@k = share of questions with a gold chunk in the first k results; MRR@10 =
 | After 5 | Match badge only on the object the photo is about (it used to show on any object among the photo's guesses, e.g. "15% match" on Earth after a cat photo) | Done (bug fix) |
 | After 5 | After a photo result the card appears without counting or sliding (the scan, heatmap and flight already animate) | Done |
 | After 5 | Phone layout: two-row top bar, upload pill and Objects tab below it, the card as a bottom sheet with the scene shifted up so the object stays visible, the tour caption with the corner controls out of its way | Done |
+| After 5 | The Objects drawer, the glass panel and their side tabs never overlap, even mid-slide (found with a randomised test: the Objects tab lagged the sliding panel, the drawer appeared over a panel still sliding away, and the "Show card" tab showed through the drawer) | Done (bug fix) |
 | After 5 | The arrival title keeps its place while the card slides in (it used to jump sideways mid-fade) | Done (bug fix) |
 | After 5 | The glass panel stays closed while flying to an object and slides in as the arrival title fades (a waiting card also opens by itself 6 s after the camera stops, if no title came); the card's counting and sliding start when it opens | Done |
 | After 5 | + / − buttons step aside for the Objects drawer; in True distances, planet and moon names that would pile up on what they orbit are hidden | Done (bug fix) |
@@ -584,7 +585,7 @@ The first − presses read slightly less than 5.20 AU because zooming out from J
 | Short flight (Mars → Jupiter, 1.2 s) | warp 0, view not widened |
 | Arrival title at the Orion Nebula | "Orion Nebula", "Diffuse emission nebula · 1,267 light-years away"; gone again after the hold |
 | Arrival line for all 36 objects, compared with the same rule written separately in the check script | 36 of 36 match |
-| Saturn card 0.25 s after it opens / once settled | "32,578 km", "5.361 AU", "5.90 hours", "164 …" (still counting) / exactly as in `objects.json` |
+| Saturn card 0.25 s after it opens / once settled | "32,115 km", "5.285 AU", "5.81 hours", "162 …" (still counting) / exactly as in `objects.json` |
 | Distance scale in the normal view | hidden |
 | Distance bar knob vs the zoom, at Saturn / after 4 presses of − | 22.68% vs 22.68% (465,856 km) / 35.08% vs 35.08% (0.25 AU) |
 | Where the distance bar sits, panel open / closed | bottom-left corner both times: 16–304 px from the left, 717–816 px down the 900 px screen |
@@ -598,15 +599,15 @@ The first − presses read slightly less than 5.20 AU because zooming out from J
 
 | Check | Measured |
 | --- | --- |
-| Loading counter / title | 0 → 100% in 14 steps, never going down; visible letters counted 0, 1, 2, 3, 4, 5, 8, 9 as it was sampled; loading screen gone after 1.1 s |
+| Loading counter / title | 0 → 100% in 14 steps, never going down; visible letters counted 0, 1, 2, 3, 4, 5, 7, 9 as it was sampled; loading screen gone after 1.1 s |
 | Camera behind the landing page / after "Explore the sky" | 308.19 units from its target (2.6 × the home 118.53) / back to 118.53, with warp 1 on the way |
 | Cursor | system pointer hidden; ring "idle" → "link" over Home; Home pulled 6.4 px right and 2.5 px down, back to 0 after leaving; "Fly to Jupiter" over Jupiter |
 | Landing | ASTROLENS split into 9 letters; kicker decoded to "COMPUTER VISION · NATURAL LANGUAGE"; Space Grotesk and JetBrains Mono loaded; "BEGIN THE JOURNEY" started the Journey at Earth |
 | Journey: chapters | Earth, Moon, Mars, Jupiter, Saturn, Orion Nebula, Pleiades in order; every kicker (e.g. "03 / 07 · ROCKY PLANET · 1.52 AU FROM THE SUN"), title and caption matches `objects.json`; 13 constellation lines and brackets drawn at each |
 | Journey: input | two quick scrolls moved one chapter every time; scrolling up from Mars went back to the Moon; the down-arrow key went on; wheel zoom and drag rotate off during the Journey and back on after |
 | Journey: around it | top bar, upload pill and zoom buttons hidden and the panel closed in every chapter; scrolling past the Pleiades ended it and opened the Pleiades card; Exit and Escape both ended it |
-| Scanning | the line's top moved 100 → 199 px in 0.6 s; heatmap reached 0.9 opacity at 0.44 s and returned to 0 (the toggle's heatmap stayed at 0); guesses "Saturn 78%", "Jupiter 12%", "Uranus 5%": the first fully shown at 0.50 s, the third at 0.63 s |
-| Typed chat answer (133 characters) | 8 characters at 0.04 s, 49 at 0.63 s, all 133 at 1.88 s; first citation number appeared while typing; sources shown only after typing |
+| Scanning | the line's top moved 100 → 206 px in 0.6 s; heatmap reached 0.9 opacity at 0.38 s and returned to 0 (the toggle's heatmap stayed at 0); guesses "Saturn 78%", "Jupiter 12%", "Uranus 5%": the first fully shown at 0.44 s, the third at 0.63 s |
+| Typed chat answer (133 characters) | 8 characters at 0.04 s, 49 at 0.62 s, all 133 at 1.87 s; first citation number appeared while typing; sources shown only after typing |
 | Reduce motion on | no custom cursor (system pointer), camera not pulled back, warp 0, answer complete at once, scan line still |
 | Browser console errors | 0 |
 
@@ -633,8 +634,15 @@ Fixes from the hands-on review (same file; the /classify answer is faked in the 
 | Phone: top bar, upload pill, Objects tab, corner note, zoom buttons | no overlaps |
 | Phone: Journey | started from its button; its header, chapter ticks, kicker, title, caption and hint do not overlap; Earth's centre at 287 px, above the text (from 610 px); a swipe up moved on to the Moon |
 | Phone: card sheet / Saturn (after the card opened) | sheet open from 354 px (58% of the 844 px screen); Saturn's centre at 177 px, above it |
-| Flying from the overview to Mars (sampled every 50 ms) | landed at 1.32 s and the title appeared at once; the panel stayed closed throughout the flight and opened at 4.05 s as the title began to fade (title still fully visible); title gone at 4.87 s |
-| The title's horizontal centre over those 65 samples, while the card slid in | 720 px every time (it no longer re-centres when the panel opens) |
+| Flying from the overview to Mars (sampled every 50 ms) | landed at 1.30 s and the title appeared at once; the panel stayed closed throughout the flight and opened at 4.07 s as the title began to fade (title still fully visible); title gone at 4.87 s |
+| The title's horizontal centre over those 66 samples, while the card slid in | 720 px every time (it no longer re-centres when the panel opens) |
+
+**Randomised panel check (after Phase 5).** Source: `ml/results/panels_check.json`, written by `frontend/scripts/check-panels.mjs`. It plays seeded random sequences of real user actions (Objects tab, picking in the drawer, closing it, Show card, collapsing the panel, Chat more, Escape, Home, name tags in the scene, photo uploads, True distances, distance chips, the Journey, chat questions) and after every action samples the screen every 50 ms for 1.2 s, recording any overlap of the drawer, the panel (the part on screen) and the two side tabs, with the exact actions that led to it. The author reported the panels still overlapping "in some cases"; this check is the test case.
+
+| Round | Sessions × actions | Overlaps found |
+| --- | --- | --- |
+| Before the fix | 6 × up to 30 (37 actions) | 6, of three kinds: the Objects tab over the panel as it slid away (e.g. after clicking the "Mimas" name tag); the drawer over a panel still sliding away (after Journey → Exit → Objects tab, 288 × 900 px); the "Show card" tab showing through the drawer |
+| After the fix | 10 × 30 (295 actions, 7,080 screen samples) | 0 |
 
 **Table E: time taken per step (deployed, median of 10 runs)**
 
@@ -969,6 +977,9 @@ Fixes from the hands-on review (same file; the /classify answer is faked in the 
 | Nov 19, 2026 | The Journey replaced the Grand Tour (asked for by the author, after the scroll-driven story on edolus.com) | One guided mode, and the visitor sets the pace; the look is borrowed as a style, with AstroLens's own objects, text and scene |
 | Nov 19, 2026 | The Journey turns one gesture into one chapter, with a 0.7 s lock, instead of tying the camera to the scroll position | Simpler, and it reuses the existing flights (warp included); a scroll-scrubbed camera would need a second camera system |
 | Nov 19, 2026 | Space Grotesk instead of General Sans (the reference site's font) | General Sans is not on Google Fonts; Space Grotesk is close in feel and free (OFL) |
+| Nov 19, 2026 | A randomised check (seeded random user actions, screen sampled every 50 ms) instead of more hand-written steps | The hand-written layout check passed while the author still saw overlaps; random sequences found three kinds in 37 actions, and the seed replays each one exactly |
+| Nov 19, 2026 | The Objects tab moves with a transform, like the panel, not by changing its `right` position | Both then animate the same way; with `right` the tab could fall a frame behind the panel when the page was busy (a flight starting, a photo result arriving) |
+| Nov 19, 2026 | When the drawer opens, the panel leaves at once instead of sliding | The drawer appears at once and is see-through, so a panel still sliding underneath showed through it |
 
 ## Progress log
 
@@ -1045,3 +1056,7 @@ Fixes from the hands-on review (same file; the /classify answer is faked in the 
 - **Nov 19, 2026 (after Phase 5: the Journey and a new landing):**
   - The Grand Tour became the Journey, a scroll-driven story in 7 chapters, and the landing and loading screens were restyled (fonts, letter-by-letter title, decoding kicker, "BEGIN THE JOURNEY").
   - Checks: interface 30 of 30 (`ml/results/ux_check_2.json`, Journey and landing included), 20 of 20 (`ml/results/ux_check.json`), layout 20 of 20 with the phone Journey (`ml/results/layout_check.json`); pytest 62 passed.
+- **Nov 19, 2026 (after Phase 5: panels never overlap):**
+  - Pushed to GitHub at b9e6a9e (the Journey and everything before it).
+  - The author still saw the Objects drawer and the panel overlap in some cases. A new randomised check (`frontend/scripts/check-panels.mjs`) reproduced it in all 6 first runs, in three ways; all three fixed. After the fix: 10 sessions, 295 actions, 7,080 samples, 0 overlaps (`ml/results/panels_check.json`).
+  - Other checks re-run: interface 20 of 20 and 30 of 30, layout 20 of 20; pytest 62 passed.
