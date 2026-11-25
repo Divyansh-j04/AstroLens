@@ -668,7 +668,7 @@ Fixes from the hands-on review (same file; the /classify answer is faked in the 
 - The app's model (without augmentation) is weaker on sideways photos: 83.4% on validation photos rotated 90 degrees, against 92.6% upright (`ml/results/robustness_val.json`). It is also weak on very grainy photos (60.4% with added sensor noise).
 - The threshold also rejects 6 of the 189 correct test answers (they fall below 0.46).
 - Holdout split only (no k-fold), so there are no confidence intervals on the scores.
-- Nebulae are shown as flat images at their real sky position, not true 3D shapes.
+- From far away and head-on, nebulae are shown as flat images at their real sky position; the 3D clouds seen when orbiting one have an illustrative depth, not a measured shape (see below).
 - Planet sizes and distances are compressed and labelled "not to scale" in the normal view. The True distances view makes every distance real, but small bodies and far pictures are still drawn larger than real so they stay visible (minimum pixel sizes, Section 4).
 - In the true view, Phobos's orbit and M13 differ by about 14 powers of ten. Drawing relative to the focus keeps this precise, but objects more than 9,000 drawn units from the camera are hidden, so at a planet's zoom the deep-space pictures are not drawn (they would be single pixels anyway).
 - The nebula and cluster sizes (`radius_ly`) are rounded literature values, and for nebulae with no sharp edge (Carina, Orion) they are only an indication.
