@@ -8,16 +8,16 @@
 - **Author:** Divyansh (registration number: _to add_)
 - **Courses:** CSE471 Computer Vision, CSE472 Natural Language Processing
 - **Date:** _to add at submission_
-- **Live link:** _Phase 5_
+- **Live link:** https://astrolens-rho.vercel.app (the page only; the server is not hosted permanently, see Section 4)
 - **Repository:** https://github.com/Divyansh-j04/AstroLens
 
 ## 2. Abstract
 
-AstroLens is a web page where a user uploads a photo of a planet, nebula or star cluster, and the page recognises it, flies a 3D camera to it, and answers questions about it with cited sources.
+AstroLens is a web page where a user uploads a photo of the Sun, the Moon, a planet or a nebula, and the page recognises it, flies a 3D camera to it, and answers questions about it with cited sources.
 - **Recognition:** an EfficientNet-B0 network, fine-tuned by transfer learning on 1,401 free-licence images of 14 objects. On held-out test photos it gets 93.1% top-1 and 98.4% top-3 accuracy (macro F1 0.919).
 - **Not one of my objects:** a confidence threshold chosen on validation data rejects 40 of 66 out-of-scope photos, including every everyday photo.
 - **Explanation:** a Grad-CAM heatmap shows which part of the photo decided the answer.
-- **Questions:** retrieval-augmented generation over 124 Wikipedia and NASA documents (MiniLM embeddings, a language model told to answer only from the retrieved text). The answer was in the top 5 retrieved paragraphs for 38 of 38 test questions, and 12 of 12 unanswerable questions were refused.
+- **Questions:** retrieval-augmented generation over 124 Wikipedia and NASA documents (fine-tuned MiniLM embeddings, a language model told to answer only from the retrieved text). The answer was in the top 5 retrieved paragraphs for 38 of 38 test questions, and 12 of 12 unanswerable questions were refused (the refusals were measured with the original MiniLM, before fine-tuning; Section 9).
 - **Typed commands:** names, nicknames and typos reach the right object 41 of 47 times.
 
 ## 3. Problem and objectives
@@ -32,14 +32,14 @@ AstroLens is a web page where a user uploads a photo of a planet, nebula or star
 5. Understand typed commands, including nicknames and typos ("the red planet", "jupitr") (NLP: semantic matching).
 6. Measure every part with a script and report every number from its results file.
 
-Objective 1 was met for 14 of the 20 objects: six had too few free-licence photos to train and test fairly (Section 5). They remain in the scene and the chat.
+Objective 1 was met for 14 of the 20 objects: six had too few free-licence photos to train and test fairly (Section 5), so the classifier recognises 4 of the 6 nebulae and none of the 4 star clusters. All six remain in the scene and the chat.
 
 ## 4. System overview
 
 ```mermaid
 flowchart LR
     U[User] -->|photo / typed text / question| P[Page: React + Three.js<br>Vercel]
-    P -->|POST /classify| S[Server: FastAPI<br>Hugging Face Space]
+    P -->|POST /classify| S[Server: FastAPI<br>author's laptop]
     P -->|POST /navigate| S
     P -->|POST /chat| S
     S --> C[EfficientNet-B0<br>+ Grad-CAM]
@@ -54,21 +54,21 @@ flowchart LR
 2. **Typed text.** The page sends it to `/navigate`. The server compares it with every name and nickname and says: fly there, ask which of two objects, or treat it as a question.
 3. **Question.** The page sends it, with the current object and the last messages, to `/chat`. The server finds the 5 closest paragraphs, and the language model answers from them with [n] citations. The page shows the answer with numbered source links.
 
-The page is static files on Vercel. The server, with the trained model, the texts and the search index, runs in one Docker container on a free Hugging Face Space. The language model is called over the internet (Groq).
+The page is static files on Vercel. The server, with the trained model, the texts and the search index, runs on the author's laptop. It was planned as one Docker container on a free Hugging Face Space (files in `deploy/space/`), but Hugging Face refused it: Docker Spaces now need a paid plan. No permanent host has been chosen yet, so photos, typed commands and chat work only while the laptop's server is running and reachable from the page; the 3D scene and the fact cards do not need it. The language model is called over the internet (Groq).
 
 ### 3D scene (Phase 1)
 
 - **Placing deep-space objects from sky coordinates.** With right ascension α, declination δ (in radians) and distance d: x = d·cos δ·cos α, y = d·cos δ·sin α, z = d·sin δ (x points to α = 0h, z to the north celestial pole). Three.js uses y as "up", so the page uses (x, z, −y). Code: `frontend/src/scene/scale.js` (`skyToScene`).
 - **Display distance.** Real distances run from 444 ly (Pleiades) to 24,100 ly (M13), so the page uses d = 4 × √(light-years): Pleiades 84 units, M13 621 units. Directions are exact; only distances are compressed. The **True distances** switch (below) shows the real ones.
 - **True distances (added after Phase 5).** With the switch on, every object sits at its real distance: moons round their planets (Phobos 9,375 km from Mars), planets round the Sun (Neptune 30 AU), nebulae and clusters out to M13 at 24,100 light-years. That is about 14 powers of ten, too much for one fixed set of 3D coordinates (the graphics card uses 32-bit numbers). So real positions are kept in AU in JavaScript's 64-bit numbers, and every frame the scene is drawn relative to the object being looked at (the focus) and scaled by the zoom: the camera always sits 50 drawn units from the focus, and the zoom says how many AU that is. Zooming out 10 times shrinks the drawn world 10 times. Code: `frontend/src/scene/universe.js`.
-- **Interface motion (added after Phase 5).** Long flights (a switch between the solar-system and deep-space views, or a true-distance flight across at least four powers of ten) go to warp: stars stretch into streaks, the view widens by 8 degrees and the screen edges darken, then everything snaps back on arrival. The glass panel stays closed during a flight; on landing, the object's name appears letter by letter with a line built from `objects.json` ("Gas giant · 5.2 AU from the Sun"), and the card slides in as the name fades. The card's numbers count up and its lines slide in one after another. In the True distances view a thin power-of-ten bar in the bottom-left corner, under the camera readout, shows the zoom (how far the camera is from what it looks at, about 150 km to 40,000 light-years), with dots and chips for the Moon, Neptune, the Pleiades and M13 that fly there when clicked. With the browser's or phone's "reduce motion" setting on, the warp, the letter animation, the counting and the sliding are skipped. Code: `frontend/src/scene/warp.js`, `StarField.jsx`, `CameraRig.jsx`, `frontend/src/ui/ArrivalTitle.jsx`, `DistanceScale.jsx`, `WarpVignette.jsx`, `frontend/src/panel/CountUp.jsx`.
-- **Look of the opening and landing (after Phase 5).** Titles use Space Grotesk and small labels JetBrains Mono. On the landing page ASTROLENS comes into focus letter by letter, the line above it decodes, and a corner-bracketed "BEGIN THE JOURNEY" button starts the Journey; the three doors are numbered 01 to 03.
-- **More interface motion (added after Phase 5).** With a mouse, a ring cursor trails the pointer, grows over buttons and says "Fly to Jupiter" over a planet, moon, nebula or cluster; a few main buttons pull gently towards the pointer. The Journey (which replaced an automatic "Grand Tour") is a story you scroll through: Earth → Moon → Mars → Jupiter → Saturn → (warp out of the Solar System) → Orion Nebula → Pleiades. Each scroll, swipe or arrow key flies to the next chapter and scrolling up goes back; on arrival a monospace line decodes (chapter · type · distance), the name sharpens out of a blur letter by letter, the first sentence of the summary appears, and thin constellation lines with + markers and corner brackets are drawn round the object, which is shifted aside to leave room for the text. The app's controls hide while it runs. While a photo is classified a scan line sweeps over it, then the heatmap fades in and out once and the top 3 guesses slide up. The loading screen counts to 100% while the title appears letter by letter; behind the landing page the camera waits 2.6 times farther out and dives in when a door is chosen. Chat answers appear word by word, citation numbers pop in, and the sources follow. The custom cursor is off on touch screens; with "reduce motion" on, the cursor, camera pull-back and dive, typing and scan sweep are all skipped. Code: `frontend/src/ui/CustomCursor.jsx`, `Journey.jsx`, `textfx.js`, `Decor.jsx`, `LoadingScreen.jsx`, `Landing.jsx`, `frontend/src/journey.js`, `frontend/src/upload/UploadZone.jsx`, `frontend/src/panel/ChatPanel.jsx`, `frontend/src/scene/CameraRig.jsx`.
   - **Zoom without a limit.** The mouse wheel and new **+ / −** buttons (factor 3 per press) change the zoom from about 150 km to about 40,000 light-years. The readout shows the camera's distance from the Sun in km, AU or light-years.
   - **One space.** Planets and deep-space objects share one space, so zooming out from Jupiter passes the planets' orbits, then the Sun shrinks to a dot labelled "Solar System (you are here)", and the Pleiades and Beehive come into view; past 3,000 AU the page switches to deep-space mode.
   - **Fly-to in the true view** is a "powers of ten" flight: zoom out until start and target are both in view, travel, zoom back in.
   - **What is real and what is enlarged.** Distances are real. Sizes are real when they are big enough to see; otherwise planets, moons and the Sun are drawn at least 3, 2 and 6 pixels wide, and a nebula or cluster picture is 2.2 times its real radius (`radius_ly` in `objects.json`) but at least 36 pixels tall. A planet or moon that would sit within 8 pixels of what it orbits is hidden, with its label.
   - **Positions round the orbits** are the display layout's angles; only the distances are real (no real date is used).
+- **Interface motion (added after Phase 5).** Long flights (a switch between the solar-system and deep-space views, or a true-distance flight across at least four powers of ten) go to warp: stars stretch into streaks, the view widens by 8 degrees and the screen edges darken, then everything snaps back on arrival. The glass panel stays closed during a flight; on landing, the object's name appears letter by letter with a line built from `objects.json` ("Gas giant · 5.2 AU from the Sun"), and the card slides in as the name fades. The card's numbers count up and its lines slide in one after another. In the True distances view a thin power-of-ten bar in the bottom-left corner, under the camera readout, shows the zoom (how far the camera is from what it looks at, about 150 km to 40,000 light-years), with dots and chips for the Moon, Neptune, the Pleiades and M13 that fly there when clicked. With the browser's or phone's "reduce motion" setting on, the warp, the letter animation, the counting and the sliding are skipped. Code: `frontend/src/scene/warp.js`, `StarField.jsx`, `CameraRig.jsx`, `frontend/src/ui/ArrivalTitle.jsx`, `DistanceScale.jsx`, `WarpVignette.jsx`, `frontend/src/panel/CountUp.jsx`.
+- **Look of the opening and landing (after Phase 5).** Titles use Space Grotesk and small labels JetBrains Mono. On the landing page ASTROLENS comes into focus letter by letter, the line above it decodes, and a corner-bracketed "BEGIN THE JOURNEY" button starts the Journey; the three doors are numbered 01 to 03.
+- **More interface motion (added after Phase 5).** With a mouse, a ring cursor trails the pointer, grows over buttons and says "Fly to Jupiter" over a planet, moon, nebula or cluster; a few main buttons pull gently towards the pointer. The Journey (which replaced an automatic "Grand Tour") is a story you scroll through: Earth → Moon → Mars → Jupiter → Saturn → (warp out of the Solar System) → Orion Nebula → Pleiades. Each scroll, swipe or arrow key flies to the next chapter and scrolling up goes back; on arrival a monospace line decodes (chapter · type · distance), the name sharpens out of a blur letter by letter, the first sentence of the summary appears, and thin constellation lines with + markers and corner brackets are drawn round the object, which is shifted aside to leave room for the text. The app's controls hide while it runs. While a photo is classified a scan line sweeps over it, then the heatmap fades in and out once and the top 3 guesses slide up. The loading screen counts to 100% while the title appears letter by letter; behind the landing page the camera waits 2.6 times farther out and dives in when a door is chosen. Chat answers appear word by word, citation numbers pop in, and the sources follow. The custom cursor is off on touch screens; with "reduce motion" on, the cursor, camera pull-back and dive, typing and scan sweep are all skipped. Code: `frontend/src/ui/CustomCursor.jsx`, `Journey.jsx`, `textfx.js`, `Decor.jsx`, `LoadingScreen.jsx`, `Landing.jsx`, `frontend/src/journey.js`, `frontend/src/upload/UploadZone.jsx`, `frontend/src/panel/ChatPanel.jsx`, `frontend/src/scene/CameraRig.jsx`.
 - **Stars.** The 8,834 HYG stars keep their real direction but are drawn on a far sphere that moves with the camera, so they behave like a sky at infinity. Size comes from magnitude, colour from colour index (blue for hot stars, orange-red for cool ones).
 - **Solar System.** Sizes and orbits are compressed with a square root: radius = 0.0075 × √(radius in km), orbit = 6 + 10 × √(AU). The Sun is fixed at radius 3 so it does not swallow Mercury. The page is labelled "not to scale".
 - **Two scene modes.** Planets are light-minutes away and nebulae thousands of light-years away, so one camera view cannot show both. A fly-to into the other mode first pulls the camera back to that mode's overview over 2.5 s while the planets and nebula pictures cross-fade, then flies to the object.
@@ -162,7 +162,7 @@ Source: `ml/results/train_efficientnet_b0_aug.json` and `ml/results/train_effici
 
 ## 7. Classifier results
 
-Source: `ml/results/metrics.json`, written once by `ml/scripts/evaluate.py` on the 189 test images, which were not used before this point.
+Source: `ml/results/metrics.json`, written by `ml/scripts/evaluate.py` on the 189 test images. The committed results come from two runs: the first with the augmented model as the main model (commit d52d959), the second after the app switched to the model without augmentation (commit 016ae59). Both models and the test set were the same, so Table A and the accuracy by view are identical in both; the per-class results, the confusion matrix, the threshold and the unknown test describe the main model, so those changed.
 
 **Table A: classifier results (test set)**
 
@@ -199,7 +199,7 @@ Source: `ml/results/metrics.json`, written once by `ml/scripts/evaluate.py` on t
 - The augmented model won on the changes it was trained with: rotation (it scores the same sideways as upright), tight crops and low resolution.
 - One validation photo is about 0.5 points, so most gaps are a handful of photos.
 
-The model without augmentation was chosen because it is better on clean photos and slightly better on average over the altered ones. The choice was made on validation photos only; the test set was not used to choose.
+The model without augmentation was chosen because it is better on clean photos and slightly better on average over the altered ones. The rule used validation photos only. However, the first test run had already shown both models' test scores before the robustness check was made and the model was switched (commits d52d959, then 34559b5 and 016ae59, all on Nov 16), so the choice was not blind to the test set. The test set agrees with the validation choice, but the 93.1% may be slightly optimistic for that reason.
 
 A likely reason augmentation did not pay off here: the validation and test images are clean archive photos, much like the training images. Its rotation and crop changes also did nothing for blur, noise or compression, which it never saw. 189 test images is also a small sample, where one image is about 0.5 points.
 
@@ -253,7 +253,7 @@ Average over the 14 classes: precision 0.927, recall 0.916, F1 0.919 (macro F1 f
 | Comets (NEOWISE and others) | 11 | 3 |
 | Pluto | 1 | 1 |
 
-All 18 everyday photos are rejected. Most galaxies are too, but most other nebulae and comets are not: the model gives them a confident guess among the nebulae it knows. One confidence threshold cannot separate "a nebula I know" from "a nebula I don't" well. (With the augmented model the same test rejected only 26 of 66, because its threshold, 0.36, was lower. Source: `ml/results/metrics.json` as committed in 9280eb1, before the switch.)
+All 18 everyday photos are rejected. Most galaxies are too, but most other nebulae and comets are not: the model gives them a confident guess among the nebulae it knows. One confidence threshold cannot separate "a nebula I know" from "a nebula I don't" well. (With the augmented model the same test rejected only 26 of 66, because its threshold, 0.36, was lower. Source: `ml/results/metrics.json` as committed in d52d959, before the switch.)
 
 **Grad-CAM examples (6):** `ml/results/gradcam/gradcam_examples.png`, written by `ml/scripts/gradcam_examples.py`. These are test photos and the app's model, picked by a fixed rule: the first correct test photo of five classes, plus the first wrong test answer. Details are in `ml/results/gradcam/examples.json`.
 
@@ -320,7 +320,7 @@ Source: `ml/results/rag_eval_summary.json`, `ml/results/rag_eval.csv` and `ml/re
 | Measure | Result |
 | --- | --- |
 | Questions where the right source was in the top 5 (of 38): the tagged document / any chunk containing the answer (fine-tuned search model) | 30 / 38 |
-| Answers fully supported by the sources, manual check (of 10) | _author to check: `ml/results/rag_manual_check.csv`_ |
+| Answers fully supported by the sources, manual check (of 13) | _author to check: `ml/results/rag_manual_check.csv`_ |
 | Answers containing the expected fact, automatic check (of 38) | 36 |
 | Answers citing at least one source (of 38) | 38 |
 | Answers citing the tagged document (of 38) | 23 |
@@ -371,8 +371,8 @@ The search rows are from `eval_rag.py --no-llm` with the fine-tuned model (Nov 1
    - "Jupiter's biggest moon" scored highest for Ganymede, but Titania came within the 0.05 margin, so the app asked "Did you mean Ganymede or Titania?" instead of flying. "neptune's moon" flew to Neptune itself (`ml/results/navigate_eval.csv`).
    - The matcher compares meaning with names and nicknames only; it does not understand "X's moon" as a relation. Nicknames such as "Jupiter's largest moon" in `objects.json` would fix these cases.
 2. **A nickname the matcher was not given.**
-   - "the planet with the giant storm" went to Neptune instead of Jupiter (`ml/results/navigate_eval.csv`).
-   - MiniLM found Neptune's nickname "the windy planet" closer in meaning than any of Jupiter's nicknames ("the gas giant", "Great Red Spot planet"). The only fix is more nicknames in `objects.json`.
+   - "the planet with the giant storm" should fly to Jupiter. The app asks "Did you mean Saturn or Neptune?" instead, so Jupiter is not even offered (`ml/results/navigate_eval.csv`). With the original MiniLM it flew to Neptune.
+   - The matcher scored other planets' names and nicknames closer in meaning than any of Jupiter's ("the gas giant", "Great Red Spot planet"). The only fix is more nicknames in `objects.json`.
 
 **Table D: command matching**
 
@@ -483,7 +483,7 @@ recall@k = share of questions with a gold chunk in the first k results; MRR@10 =
 | 4 | `POST /navigate`: names, nicknames and typos; fly, "did you mean" with two buttons, or hand over to the chat | Done |
 | 4 | Chat panel: 3 suggested questions, numbered source links, typing indicator, one conversation per object, follow-ups keep the object | Done |
 | 4 | Command bar replaces the temporary dropdown (object names offered while typing); a typed question flies to its object and answers there | Done |
-| 4 | Evaluation: 38 questions + 12 unanswerable, 47 command phrases (`eval_rag.py`); manual-check sheet for 10 answers | Done (manual check: author) |
+| 4 | Evaluation: 38 questions + 12 unanswerable, 47 command phrases (`eval_rag.py`); manual-check sheet for 13 answers (10 before the moon questions) | Done (manual check: not done yet, author) |
 | 4 | Tests (`tests/test_chat_navigate.py`, language model faked) and browser check (`frontend/scripts/check-phase4.mjs`) | Done |
 | After 5 | Landing page with three doors (photo, chat, explore); draggable upload pill; Objects drawer by category | Done |
 | After 5 | 3D star clusters (real HYG members plus generated stars) and 3D nebula clouds made from their photos, with a short camera swing on arrival | Done |
@@ -557,7 +557,7 @@ The last two sky rows show that the nebula pictures and the HYG stars share one 
 | Photo chosen until the answer shows on the page, median of 10 (local server) | 902 ms |
 | Unexpected browser console errors | 0 |
 
-The times are on the author's laptop, with the server on the same machine; the deployed times go in Table E (Phase 5).
+The times are on the author's laptop, with the server on the same machine; Table E is kept for the deployed times.
 
 **True-distance check (after Phase 5).** Source: `ml/results/true_distance_check.json`, written by a Playwright script driving Microsoft Edge (headless, real GPU, 1280 × 800) against the local page. It turned the switch on at Jupiter, pressed − in six groups, flew to the Orion Nebula and then to Titan, and turned the switch off. Screenshots are in `ml/results/true_distance_screens/`.
 
@@ -644,7 +644,7 @@ Fixes from the hands-on review (same file; the /classify answer is faked in the 
 | Before the fix | 6 × up to 30 (37 actions) | 6, of three kinds: the Objects tab over the panel as it slid away (e.g. after clicking the "Mimas" name tag); the drawer over a panel still sliding away (after Journey → Exit → Objects tab, 288 × 900 px); the "Show card" tab showing through the drawer |
 | After the fix | 10 × 30 (295 actions, 7,080 screen samples) | 0 |
 
-**Table E: time taken per step (deployed, median of 10 runs)**
+**Table E: time taken per step (deployed, median of 10 runs).** Not measured: the server is not hosted yet (Section 4).
 
 | Step | ms |
 | --- | --- |
@@ -655,6 +655,8 @@ Fixes from the hands-on review (same file; the /classify answer is faked in the 
 
 ## 11. Limitations and future work
 
+- The server has no permanent host: it runs on the author's laptop (Section 4). The deployed times (Table E) are therefore not measured.
+- The test set was seen before the app's model was chosen, although the choice itself was made by a validation-only rule (Section 7).
 - The Phase 1 browser check (`frontend/scripts/check-phase1.mjs`) no longer finishes: since the 16 moons were added it also clicks each moon's name label from the overview, where moon labels are hidden by design. Its last recorded result (`ml/results/phase1_scene_check.json`) is from before the moons. The flights to all 36 objects still pass in it; the label-click step needs updating.
 - The Phase 4 check now waits for answers to finish typing; it was not re-run after this change because it needs the language model (Groq).
 - 36 objects: the 20 from the plan plus 16 significant moons added after Phase 5 (Phobos, Deimos; Io, Europa, Ganymede, Callisto; Titan, Enceladus, Mimas, Rhea, Iapetus; Miranda, Ariel, Titania, Oberon; Triton). The moons are in the 3D scene, the cards and the command matcher, but not in the photo classifier (no training photos were collected for them). Phobos and Deimos are drawn larger than the square-root rule gives (minimum radius 0.06 units), and 15 moons still show plain-colour placeholder surfaces until their maps download.
@@ -675,9 +677,9 @@ Fixes from the hands-on review (same file; the /classify answer is faked in the 
 - The planets' orbit plane is drawn level with the celestial equator. The real ecliptic is tilted 23.4° from it.
 - Stars are drawn at their real direction, but not at their real distance (they sit on a far sphere). The 3D view therefore does not show stars at different depths.
 - Orion Nebula and Horsehead Nebula are only 3° apart on the sky, so their pictures overlap. That is true to the sky, but it can make one hard to click.
-- The frame rates were measured on one laptop with a fast GPU (RTX 4060). Slower machines, and phones in particular, have not been measured yet (Phase 5).
+- The frame rates were measured on one laptop with a fast GPU (RTX 4060). Slower machines, and phones in particular, have not been measured.
 - Grad-CAM is coarse: the network's last feature maps are 7 x 7 cells, so the heatmap shows roughly where the model looked, not exact outlines. It covers the centre crop the model saw, so the edges of a wide photo are not part of it.
-- The 'server waking up' message was tested by holding a request back for 6.5 s, not with a real sleeping server (that comes with deployment in Phase 5).
+- The 'server waking up' message was tested by holding a request back for 6.5 s, not with a real sleeping server, because the server is not hosted yet.
 - The chat knows only its 124 documents. Questions about anything else get "I don't know from my sources.", even when the language model itself would know the answer. That is intended.
 - The answers depend on an outside service (Groq's free tier). If it is slow or down, the chat shows an error, and many fast questions in a row are slowed down by its limits.
 - The automatic fact check in Table C only looks for a key phrase. Whether each sentence is supported by its cited source needs the manual check (`ml/results/rag_manual_check.csv`).
@@ -800,7 +802,7 @@ Fixes from the hands-on review (same file; the /classify answer is faked in the 
 | 26 | the hottest planet | nickname (not in nicknames) | Venus | clarify |
 | 27 | our nearest star | nickname (not in nicknames) | Sun | ✓ |
 | 28 | Earth's natural satellite | nickname (not in nicknames) | Moon | clarify |
-| 29 | the planet with the giant storm | nickname (not in nicknames) | Jupiter | fly_to Neptune |
+| 29 | the planet with the giant storm | nickname (not in nicknames) | Jupiter | clarify |
 | 30 | the most distant planet | nickname (not in nicknames) | Neptune | ✓ |
 | 31 | jupitr | typo | Jupiter | ✓ |
 | 32 | satrun | typo | Saturn | ✓ |
@@ -956,7 +958,7 @@ Fixes from the hands-on review (same file; the /classify answer is faked in the 
 | Nov 17, 2026 | A cluster's real bright members come from the HYG catalogue: stars within 1 degree of its direction and at 0.8 to 1.15 times its distance, drawn in their true sky pattern, bigger and with soft glows; the Pleiades keeps 35% of its photo as blue haze | The generated stars alone did not look like the Pleiades; the distance window excludes a red star far behind (541 ly) and one in front (247 ly) that only look close |
 | Nov 17, 2026 | Nebulae drawn as particle clouds made from their photo: every pixel brighter than 7% becomes a particle of its colour (about 170 pixels across), with an illustrative depth (sampled at 420 px across, about 100,000 to 140,000 particles per nebula); head-on (within about 10 to 30 degrees of the line from Earth) the original 960 px photo is shown, and the cloud takes over as the camera orbits away; particles grow and dim when seen edge-on; only the selected object turns 3D | Gives volume when orbiting while keeping the familiar photo head-on; a first version sampled at 170 px looked low-resolution head-on, and no particle layout matches a photo's sharpness, so the photo is kept for the head-on view; edge-on growing and dimming fixed a dusty, washed-out side view; showing one object in 3D at a time stops the Orion and Horsehead clouds (3 degrees apart) piling up and keeps 60 fps |
 | Nov 17, 2026 | Star clusters drawn as generated 3D star balls (Pleiades and Beehive about 400 stars; M13 and Omega Centauri 22,000 and 30,000), cross-fading with their photo by camera distance (60 to 150 units) | Real depth when flying around a cluster, while the overview still shows the recognisable photo; generated with a fixed seed so the shape is the same on every visit; no catalogue download or new library needed |
-| Nov 16, 2026 | The app uses the model **without** augmentation, chosen on the validation set: clean photos plus 10 altered versions (`ml/scripts/robustness.py`); Table A reports both models | It scored higher on clean validation photos (92.6% against 88.0%) and on average over the altered ones (80.6% against 79.1%). Choosing on validation, not test, keeps the test scores fair. The augmented model was the original plan |
+| Nov 16, 2026 | The app uses the model **without** augmentation, chosen on the validation set: clean photos plus 10 altered versions (`ml/scripts/robustness.py`); Table A reports both models | It scored higher on clean validation photos (92.6% against 88.0%) and on average over the altered ones (80.6% against 79.1%). The rule uses validation photos only, but both test scores had already been seen when the choice was made (Section 7). The augmented model was the original plan |
 | Nov 19, 2026 | The distance scale is shown only in the True distances view | The normal view is compressed ("not to scale"), so a km / AU / light-year ruler there would show wrong distances |
 | Nov 19, 2026 | Warp only on long flights (a scene-mode switch, or at least four powers of ten in the true view) | Streaks on a 1-second hop between neighbouring planets would feel noisy |
 | Nov 19, 2026 | The warp strength lives in a small module (`scene/warp.js`), not in the Zustand store | It changes 60 times a second; putting it in the store would re-draw the page every frame. Same pattern as `fade.js` |
@@ -1060,3 +1062,7 @@ Fixes from the hands-on review (same file; the /classify answer is faked in the 
   - Pushed to GitHub at b9e6a9e (the Journey and everything before it).
   - The author still saw the Objects drawer and the panel overlap in some cases. A new randomised check (`frontend/scripts/check-panels.mjs`) reproduced it in all 6 first runs, in three ways; all three fixed. After the fix: 10 sessions, 295 actions, 7,080 samples, 0 overlaps (`ml/results/panels_check.json`).
   - Other checks re-run: interface 20 of 20 and 30 of 30, layout 20 of 20; pytest 62 passed.
+- **Nov 25, 2026 (report corrections):** no code or results changed.
+  - Section 7 now says that both models' test scores were seen before the app's model was chosen, and names a commit that exists in the repository (d52d959, not 9280eb1).
+  - The abstract no longer says star clusters are recognised from photos; the hosting text and Table E say the server is not hosted yet.
+  - The "giant storm" failure and Appendix C row 29 match `ml/results/navigate_eval.csv`; the manual check is of 13 answers (`ml/results/rag_manual_check.csv`); the zoom bullets moved under True distances.
