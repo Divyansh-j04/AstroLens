@@ -2,41 +2,41 @@
   "script": "frontend/scripts/check-live.mjs",
   "site": "https://astrolens-rho.vercel.app",
   "checked": "2026-12-04",
-  "page_load_ms": 3626,
+  "page_load_ms": 3663,
   "photo_saturn": {
     "card": "Saturn",
-    "first_upload_to_card_ms": 6602,
+    "first_upload_to_card_ms": 4482,
     "pass": true
   },
   "photo_person": {
     "classifier_alone_said": "jupiter 0.4974",
     "face_message_shown": true,
     "stayed_unknown": true,
-    "ms": 246,
+    "ms": 126,
     "pass": true
   },
   "photo_cat": {
     "unknown_shown": true,
-    "ms": 233,
+    "ms": 117,
     "pass": true
   },
   "command": {
     "text": "take me to the red planet",
     "card": "Mars",
-    "ms_to_card": 5210,
+    "ms_to_card": 4289,
     "pass": true
   },
   "chat": {
     "question": "Why is Mars red?",
-    "ms": 6965,
-    "answer": "Mars looks red because iron in its rocks and dust oxidizes, or rusts, giving the surface a reddish hue. The iron minerals in the Martian soil and dust are exposed to the thin atmosphere, so they turn to iron oxide and paint the planet red. This rusting effect is why Mars is often called the “Red Planet.” 123",
+    "ms": 5791,
+    "answer": "Mars looks red because iron in its rocks and dust oxidizes, or rusts, giving the surface a reddish hue. The iron minerals in the Martian soil and dust are exposed to the thin atmosphere, so they turn red and make the planet appear mostly red from afar. 13",
     "refused": false,
-    "sources": 3,
+    "sources": 2,
     "pass": true
   },
   "chat_off_topic": {
     "question": "Who won the 2022 football World Cup?",
-    "ms": 1503,
+    "ms": 1358,
     "answer": "I don't know from my sources.",
     "refused": true,
     "sources": 0,
@@ -44,7 +44,7 @@
   },
   "command_not_included": {
     "text": "pluto",
-    "ms": 1266,
+    "ms": 1456,
     "answer": "I don't know from my sources.",
     "refused": true,
     "sources": 0,
@@ -54,7 +54,7 @@
   },
   "key_check": {
     "responses_scanned": 63,
-    "megabytes_scanned": 65.9,
+    "megabytes_scanned": 65.8,
     "responses_with_key": [],
     "downloaded_separately": [
       "/models/classifier.onnx",
