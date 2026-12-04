@@ -22,9 +22,8 @@ const ORBIT_PER_SQRT_AU = 10
 const MOON_ORBIT_PER_SQRT_KM = 0.004 // Moon gap above Earth's surface = 0.004 x sqrt(orbit_km)
 const MOON_ANGLE = 2.0 // where the Moon sits on its orbit (radians), a display choice
 const MIN_MOON_RADIUS = 0.06 // tiny moons (Phobos 11 km, Deimos 6 km) are enlarged to stay visible
-export const RINGED = new Set(['saturn']) // planets drawn with rings (a display extra)
-export const RING_INNER = 1.25 // ring edges, as multiples of the planet's display radius
-export const RING_OUTER = 2.3
+// Saturn's rings are a picture whose edges sit at these multiples of the planet's radius
+const RING_PICTURE_EDGES = { saturn: [1.25, 2.3] }
 
 // Deep-space mode
 export const LY_SCALE = 4 // distance = 4 x sqrt(light-years): Pleiades 84, M13 621
@@ -96,10 +95,20 @@ export function displayRadius(obj) {
 }
 
 /** Radius of the orbit ring: around the Sun, or around the parent planet for a moon. */
+/** Inner and outer edge of a planet's rings as multiples of its radius, or null: from the ring sizes
+ * in objects.json (Uranus), or from the picture's edges (Saturn). */
+export function ringEdges(obj) {
+  if (obj.rings) {
+    const edges = obj.rings.flatMap((r) => [r.radius_km - r.width_km / 2, r.radius_km + r.width_km / 2])
+    return [Math.min(...edges) / obj.radius_km, Math.max(...edges) / obj.radius_km]
+  }
+  return RING_PICTURE_EDGES[obj.id] ?? null
+}
+
 export function orbitRadius(obj) {
   if (obj.parent) {
-    // count from the planet's edge, or from the outer edge of its rings (Saturn's moons orbit outside them)
-    const edge = displayRadius(OBJECTS_BY_ID[obj.parent]) * (RINGED.has(obj.parent) ? RING_OUTER : 1)
+    // count from the planet's edge, or from the outer edge of its rings (moons orbit outside them)
+    const edge = displayRadius(OBJECTS_BY_ID[obj.parent]) * (ringEdges(OBJECTS_BY_ID[obj.parent])?.[1] ?? 1)
     return edge + MOON_ORBIT_PER_SQRT_KM * Math.sqrt(obj.orbit_km)
   }
   return ORBIT_START + ORBIT_PER_SQRT_AU * Math.sqrt(obj.orbit_au)

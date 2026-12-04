@@ -417,6 +417,19 @@
     "pole_ra_deg": 257.311,
     "pole_dec_deg": -15.175,
     "rotation_hours": -17.24,
+    "rings": [
+      {"name": "ζ", "radius_km": 39600, "width_km": 3500},
+      {"name": "6", "radius_km": 41837, "width_km": 1.9},
+      {"name": "5", "radius_km": 42234, "width_km": 3.4},
+      {"name": "4", "radius_km": 42570, "width_km": 3.4},
+      {"name": "α", "radius_km": 44718, "width_km": 7.4},
+      {"name": "β", "radius_km": 45661, "width_km": 8.8},
+      {"name": "η", "radius_km": 47175, "width_km": 2.3},
+      {"name": "γ", "radius_km": 47627, "width_km": 4.2},
+      {"name": "δ", "radius_km": 48300, "width_km": 5.1},
+      {"name": "λ", "radius_km": 50023, "width_km": 1.5},
+      {"name": "ε", "radius_km": 51149, "width_km": 58}
+    ],
     "facts": {
       "Radius": "25,362 km",
       "Distance from Sun": "19.19 AU",

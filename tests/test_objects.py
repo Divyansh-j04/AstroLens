@@ -70,6 +70,18 @@ def test_axis_tilts_match_nasa_fact_sheets():
     assert all(o.tidally_locked for o in objects.values() if o.parent)
 
 
+def test_uranus_rings_lie_between_the_planet_and_its_moons():
+    objects = {o.id: o for o in load_objects()}
+    uranus = objects["uranus"]
+    assert uranus.rings and len(uranus.rings) == 11
+    nearest_moon = min(o.orbit_km for o in objects.values() if o.parent == "uranus")  # Miranda
+    for ring in uranus.rings:
+        assert uranus.radius_km < ring.radius_km - ring.width_km / 2, ring.name
+        assert ring.radius_km + ring.width_km / 2 < nearest_moon, ring.name
+    assert max(uranus.rings, key=lambda r: r.width_km).name == "ζ"  # the wide faint dusty ring
+    assert max((r for r in uranus.rings if r.name != "ζ"), key=lambda r: r.width_km).name == "ε"
+
+
 def test_scene_mode_matches_group():
     for o in load_objects():
         expected = "solar_system" if o.group == "solar_system" else "deep_space"

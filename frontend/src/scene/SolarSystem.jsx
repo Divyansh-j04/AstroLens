@@ -4,7 +4,7 @@ import { useCursor, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { OBJECTS } from '../objects'
 import { useStore } from '../store'
-import { POSITIONS, RING_INNER, RING_OUTER, displayRadius, orbitAngle, orbitRadius, spinAxis } from './scale'
+import { POSITIONS, displayRadius, orbitAngle, orbitRadius, ringEdges, spinAxis } from './scale'
 import { fade } from './fade'
 import { glowTexture } from './glow'
 import ObjectLabel from './ObjectLabel'
@@ -30,11 +30,41 @@ const RING_TEXTURES = { saturn: '/textures/saturn_ring.png' }
 const SPIN_TIME_SCALE = 720
 const UP = new THREE.Vector3(0, 1, 0)
 
-/** A flat ring textured from the inside edge to the outside edge (used for Saturn). */
-function PlanetRing({ radius, texture, materialRef }) {
+// Rings drawn from their real sizes (Uranus). They are very narrow (most a few km) and as dark as
+// coal, so at true width and brightness they would not show: each is drawn RING_WIDTH_BOOST times
+// wider, at least RING_MIN_KM wide, and mid-grey (display choices). Wide dusty rings stay faint.
+const RING_WIDTH_BOOST = 4
+const RING_MIN_KM = 120
+const RING_STRIP = 2048 // pixels from the inner to the outer edge
+const DUSTY_KM = 1000 // rings wider than this are faint dust bands
+
+/** A radial strip picture of a planet's rings, drawn from objects.json, with its edges (multiples of the radius). */
+function drawnRings(obj) {
+  const bands = obj.rings.map((r) => {
+    const w = Math.max(r.width_km * RING_WIDTH_BOOST, RING_MIN_KM)
+    return [r.radius_km - w / 2, r.radius_km + w / 2, r.width_km > DUSTY_KM ? 0.05 : 0.85]
+  })
+  const inner = Math.min(...bands.map((b) => b[0]))
+  const outer = Math.max(...bands.map((b) => b[1]))
+  const canvas = document.createElement('canvas')
+  canvas.width = RING_STRIP
+  canvas.height = 4
+  const ctx = canvas.getContext('2d')
+  for (const [from, to, alpha] of bands) {
+    ctx.fillStyle = `rgba(160, 160, 160, ${alpha})`
+    const x = ((from - inner) / (outer - inner)) * RING_STRIP
+    ctx.fillRect(x, 0, Math.max(1, ((to - from) / (outer - inner)) * RING_STRIP), 4)
+  }
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return { texture, edges: [inner / obj.radius_km, outer / obj.radius_km] }
+}
+
+/** A flat ring textured from the inside edge to the outside edge (edges as multiples of the planet's radius). */
+function PlanetRing({ radius, edges, texture, materialRef }) {
   const geometry = useMemo(() => {
-    const inner = radius * RING_INNER
-    const outer = radius * RING_OUTER
+    const inner = radius * edges[0]
+    const outer = radius * edges[1]
     const g = new THREE.RingGeometry(inner, outer, 96, 1)
     const pos = g.attributes.position
     const v = new THREE.Vector3()
@@ -43,7 +73,7 @@ function PlanetRing({ radius, texture, materialRef }) {
       g.attributes.uv.setXY(i, (v.length() - inner) / (outer - inner), 0.5) // the texture is a radial strip
     }
     return g
-  }, [radius])
+  }, [radius, edges])
   return (
     <mesh geometry={geometry} rotation-x={-Math.PI / 2}>
       {/* unlit: sunlight hits the flat ring edge-on, which would make a lit ring almost black */}
@@ -52,7 +82,7 @@ function PlanetRing({ radius, texture, materialRef }) {
   )
 }
 
-function Body({ obj, texture, ringTexture }) {
+function Body({ obj, texture, ringPicture }) {
   const group = useRef()
   const spin = useRef()
   const materials = useRef({}) // sphere, glow and ring materials, by name
@@ -62,6 +92,11 @@ function Body({ obj, texture, ringTexture }) {
 
   const r = displayRadius(obj)
   const isSun = obj.orbit_au === 0
+  // rings: Saturn's from its picture, Uranus's drawn from objects.json
+  const ring = useMemo(
+    () => (obj.rings ? drawnRings(obj) : ringPicture ? { texture: ringPicture, edges: ringEdges(obj) } : null),
+    [obj, ringPicture],
+  )
   // Tilt: the body's own up (its spin axis) turned to its real pole. Moons keep one face to their
   // planet: the map's 0 degree longitude (the middle of the map, which a sphere puts on its +x side)
   // points at the planet. Angles in radians.
@@ -144,9 +179,9 @@ function Body({ obj, texture, ringTexture }) {
           />
         </sprite>
       )}
-      {ringTexture && <PlanetRing radius={r} texture={ringTexture} materialRef={keep('ring')} />}
+      {ring && <PlanetRing radius={r} edges={ring.edges} texture={ring.texture} materialRef={keep('ring')} />}
       </group>
-      <ObjectLabel obj={obj} offsetY={-(r * (ringTexture ? 1.6 : 1) + 0.6)} />
+      <ObjectLabel obj={obj} offsetY={-(r * (ring ? 1.6 : 1) + 0.6)} />
     </group>
   )
 }
@@ -191,7 +226,7 @@ export default function SolarSystem() {
   return (
     <group>
       {BODIES.map((o) => (
-        <Body key={o.id} obj={o} texture={textures[o.id]} ringTexture={rings[o.id]} />
+        <Body key={o.id} obj={o} texture={textures[o.id]} ringPicture={rings[o.id]} />
       ))}
       {BODIES.filter((o) => o.orbit_au !== 0).map((o) => (
         <OrbitRing key={o.id} obj={o} />

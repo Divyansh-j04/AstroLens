@@ -12,6 +12,14 @@ Group = Literal["solar_system", "nebula", "star_cluster"]
 SceneMode = Literal["solar_system", "deep_space"]
 
 
+class Ring(BaseModel):
+    """One ring of a planet, drawn from its real size (used for Uranus; Saturn's rings come from a picture)."""
+
+    name: str
+    radius_km: float = Field(gt=0)  # from the planet's centre to the middle of the ring
+    width_km: float = Field(gt=0)
+
+
 class SpaceObject(BaseModel):
     """One of the 20 objects AstroLens knows about."""
 
@@ -40,6 +48,7 @@ class SpaceObject(BaseModel):
     pole_dec_deg: float | None = Field(default=None, ge=-90, le=90)
     rotation_hours: float | None = None
     tidally_locked: bool = False
+    rings: list[Ring] | None = None
 
     facts: dict[str, str] = Field(min_length=3, max_length=4)
     summary: str = Field(min_length=40)
