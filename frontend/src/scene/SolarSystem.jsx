@@ -4,7 +4,7 @@ import { useCursor, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { OBJECTS } from '../objects'
 import { useStore } from '../store'
-import { POSITIONS, RING_INNER, RING_OUTER, displayRadius, orbitRadius } from './scale'
+import { POSITIONS, RING_INNER, RING_OUTER, displayRadius, orbitAngle, orbitRadius, spinAxis } from './scale'
 import { fade } from './fade'
 import { glowTexture } from './glow'
 import ObjectLabel from './ObjectLabel'
@@ -25,7 +25,10 @@ const unitsPerPixel = (camera, size, distance) => (2 * Math.tan((camera.fov * Ma
 const BODIES = OBJECTS.filter((o) => o.scene_mode === 'solar_system')
 // Display extras keyed by id. These are pictures, not facts, so they live with the scene code.
 const RING_TEXTURES = { saturn: '/textures/saturn_ring.png' }
-const SPIN_SPEED = 0.05 // radians per second, the same slow spin for every body
+// Bodies spin at their real rates relative to each other, sped up so Earth turns once every two minutes
+// (a display choice): Jupiter turns in under a minute, while Venus, Mercury and the Sun look almost still.
+const SPIN_TIME_SCALE = 720
+const UP = new THREE.Vector3(0, 1, 0)
 
 /** A flat ring textured from the inside edge to the outside edge (used for Saturn). */
 function PlanetRing({ radius, texture, materialRef }) {
@@ -59,12 +62,21 @@ function Body({ obj, texture, ringTexture }) {
 
   const r = displayRadius(obj)
   const isSun = obj.orbit_au === 0
+  // Tilt: the body's own up (its spin axis) turned to its real pole. Moons keep one face to their
+  // planet: the map's 0 degree longitude (the middle of the map, which a sphere puts on its +x side)
+  // points at the planet. Angles in radians.
+  const tilt = useMemo(
+    () => (obj.tidally_locked ? new THREE.Quaternion() : new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(...spinAxis(obj)))),
+    [obj],
+  )
+  const spinRate = obj.tidally_locked ? 0 : ((2 * Math.PI) / (Math.abs(obj.rotation_hours) * 3600)) * SPIN_TIME_SCALE
+  const lockedFacing = obj.tidally_locked ? orbitAngle(obj) + Math.PI : 0 // looking back towards the planet
   const keep = (name) => (m) => {
     if (m) materials.current[name] = m
   }
 
   useFrame(({ camera, size }, dt) => {
-    spin.current.rotation.y += dt * SPIN_SPEED
+    spin.current.rotation.y += dt * spinRate
     if (view.active) {
       // real distance from the Sun; real size, but never smaller than a few pixels
       toRender(TRUE_AU[obj.id], group.current.position)
@@ -90,7 +102,9 @@ function Body({ obj, texture, ringTexture }) {
   const active = () => fade.solar > 0.5 // ignore clicks while the planets are faded out
   return (
     <group ref={group} position={POSITIONS[obj.id]}>
+      <group quaternion={tilt}>
       <mesh
+        rotation-y={lockedFacing}
         ref={(m) => {
           spin.current = m
           if (m) occluders.set(obj.id, m)
@@ -131,6 +145,7 @@ function Body({ obj, texture, ringTexture }) {
         </sprite>
       )}
       {ringTexture && <PlanetRing radius={r} texture={ringTexture} materialRef={keep('ring')} />}
+      </group>
       <ObjectLabel obj={obj} offsetY={-(r * (ringTexture ? 1.6 : 1) + 0.6)} />
     </group>
   )

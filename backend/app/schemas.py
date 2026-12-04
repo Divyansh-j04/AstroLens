@@ -34,6 +34,12 @@ class SpaceObject(BaseModel):
     orbit_au: float | None = Field(default=None, ge=0)
     parent: str | None = None
     orbit_km: float | None = Field(default=None, gt=0)
+    # Spin (IAU WGCCRE 2015): the Sun and planets give their north pole's direction on the sky (J2000) and
+    # their sidereal rotation period (negative = turning backwards); the moons all keep one face to their planet.
+    pole_ra_deg: float | None = Field(default=None, ge=0, lt=360)
+    pole_dec_deg: float | None = Field(default=None, ge=-90, le=90)
+    rotation_hours: float | None = None
+    tidally_locked: bool = False
 
     facts: dict[str, str] = Field(min_length=3, max_length=4)
     summary: str = Field(min_length=40)
@@ -53,6 +59,9 @@ class SpaceObject(BaseModel):
             has_parent_orbit = self.parent is not None and self.orbit_km is not None
             if not (has_sun_orbit or has_parent_orbit):
                 raise ValueError(f"{self.id}: needs orbit_au, or parent + orbit_km")
+            has_spin = None not in (self.pole_ra_deg, self.pole_dec_deg, self.rotation_hours) and self.rotation_hours != 0
+            if not (has_spin or self.tidally_locked):
+                raise ValueError(f"{self.id}: needs pole_ra_deg, pole_dec_deg and rotation_hours, or tidally_locked")
         return self
 
 

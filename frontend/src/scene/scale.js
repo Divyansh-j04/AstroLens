@@ -58,6 +58,25 @@ export function equatorialToScene(x, y, z) {
   return [x, z, -y]
 }
 
+const OBLIQUITY = 23.4392911 * DEG // tilt of Earth's equator to the ecliptic (J2000, IAU)
+
+/**
+ * Direction of a body's spin axis in scene axes, with the Solar System's flat plane taken as the
+ * ecliptic (y = ecliptic north). From the IAU pole in objects.json; for a body spinning backwards
+ * (negative rotation_hours) the axis is flipped, so the spin itself is always counter-clockwise
+ * about it. Unit vector [x, y, z].
+ */
+export function spinAxis(obj) {
+  const ra = obj.pole_ra_deg * DEG
+  const dec = obj.pole_dec_deg * DEG
+  const [x, y, z] = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)]
+  // equatorial -> ecliptic: turn about the x axis (the March equinox direction) by the obliquity
+  const ye = y * Math.cos(OBLIQUITY) + z * Math.sin(OBLIQUITY)
+  const ze = -y * Math.sin(OBLIQUITY) + z * Math.cos(OBLIQUITY)
+  const sign = obj.rotation_hours < 0 ? -1 : 1
+  return [sign * x, sign * ze, -sign * ye]
+}
+
 /** Right ascension and declination (degrees) plus a distance to scene x, y, z. */
 export function skyToScene(raDeg, decDeg, distance) {
   const ra = raDeg * DEG

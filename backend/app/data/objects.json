@@ -8,6 +8,9 @@
     "scene_mode": "solar_system",
     "radius_km": 695500,
     "orbit_au": 0,
+    "pole_ra_deg": 286.13,
+    "pole_dec_deg": 63.87,
+    "rotation_hours": 609.12,
     "facts": {
       "Radius": "695,500 km",
       "Surface temperature": "5,777 K (photosphere)",
@@ -27,6 +30,9 @@
     "scene_mode": "solar_system",
     "radius_km": 2439.4,
     "orbit_au": 0.387,
+    "pole_ra_deg": 281.0103,
+    "pole_dec_deg": 61.4155,
+    "rotation_hours": 1407.6,
     "facts": {
       "Radius": "2,439.4 km",
       "Distance from Sun": "0.387 AU",
@@ -46,6 +52,9 @@
     "scene_mode": "solar_system",
     "radius_km": 6051.8,
     "orbit_au": 0.723,
+    "pole_ra_deg": 272.76,
+    "pole_dec_deg": 67.16,
+    "rotation_hours": -5832.6,
     "facts": {
       "Radius": "6,051.8 km",
       "Distance from Sun": "0.723 AU",
@@ -65,6 +74,9 @@
     "scene_mode": "solar_system",
     "radius_km": 6371.0,
     "orbit_au": 1.0,
+    "pole_ra_deg": 0.0,
+    "pole_dec_deg": 90.0,
+    "rotation_hours": 23.9345,
     "facts": {
       "Radius": "6,371 km",
       "Distance from Sun": "1 AU (about 149.6 million km)",
@@ -85,6 +97,7 @@
     "radius_km": 1737.4,
     "parent": "earth",
     "orbit_km": 384399,
+    "tidally_locked": true,
     "facts": {
       "Radius": "1,737.4 km",
       "Distance from Earth": "384,399 km",
@@ -104,6 +117,9 @@
     "scene_mode": "solar_system",
     "radius_km": 3389.5,
     "orbit_au": 1.524,
+    "pole_ra_deg": 317.269202,
+    "pole_dec_deg": 54.432516,
+    "rotation_hours": 24.6229,
     "facts": {
       "Radius": "3,389.5 km",
       "Distance from Sun": "1.524 AU",
@@ -124,6 +140,7 @@
     "radius_km": 11.08,
     "parent": "mars",
     "orbit_km": 9375,
+    "tidally_locked": true,
     "facts": {
       "Size": "27 × 22 × 18 km",
       "Distance from Mars": "9,375 km (from its centre)",
@@ -144,6 +161,7 @@
     "radius_km": 6.27,
     "parent": "mars",
     "orbit_km": 23458,
+    "tidally_locked": true,
     "facts": {
       "Size": "15 × 12 × 11 km",
       "Distance from Mars": "23,458 km (from its centre)",
@@ -163,6 +181,9 @@
     "scene_mode": "solar_system",
     "radius_km": 69886,
     "orbit_au": 5.204,
+    "pole_ra_deg": 268.056595,
+    "pole_dec_deg": 64.495303,
+    "rotation_hours": 9.925,
     "facts": {
       "Radius": "69,886 km",
       "Distance from Sun": "5.204 AU",
@@ -183,6 +204,7 @@
     "radius_km": 1824.2,
     "parent": "jupiter",
     "orbit_km": 421700,
+    "tidally_locked": true,
     "facts": {
       "Radius": "1,824 km",
       "Distance from Jupiter": "421,700 km",
@@ -203,6 +225,7 @@
     "radius_km": 1560.8,
     "parent": "jupiter",
     "orbit_km": 670900,
+    "tidally_locked": true,
     "facts": {
       "Radius": "1,561 km",
       "Distance from Jupiter": "about 670,900 km",
@@ -223,6 +246,7 @@
     "radius_km": 2632.27,
     "parent": "jupiter",
     "orbit_km": 1070400,
+    "tidally_locked": true,
     "facts": {
       "Radius": "2,632 km (bigger than Mercury)",
       "Distance from Jupiter": "1,070,400 km",
@@ -243,6 +267,7 @@
     "radius_km": 2410.3,
     "parent": "jupiter",
     "orbit_km": 1882700,
+    "tidally_locked": true,
     "facts": {
       "Radius": "2,410 km",
       "Distance from Jupiter": "about 1.88 million km",
@@ -262,6 +287,9 @@
     "scene_mode": "solar_system",
     "radius_km": 58232,
     "orbit_au": 9.583,
+    "pole_ra_deg": 40.589,
+    "pole_dec_deg": 83.537,
+    "rotation_hours": 10.656,
     "facts": {
       "Radius": "58,232 km",
       "Distance from Sun": "9.583 AU",
@@ -282,6 +310,7 @@
     "radius_km": 2574.77,
     "parent": "saturn",
     "orbit_km": 1221870,
+    "tidally_locked": true,
     "facts": {
       "Radius": "2,575 km",
       "Distance from Saturn": "1,221,870 km",
@@ -302,6 +331,7 @@
     "radius_km": 252.04,
     "parent": "saturn",
     "orbit_km": 238037,
+    "tidally_locked": true,
     "facts": {
       "Radius": "252 km",
       "Distance from Saturn": "238,037 km",
@@ -322,6 +352,7 @@
     "radius_km": 197.49,
     "parent": "saturn",
     "orbit_km": 185539,
+    "tidally_locked": true,
     "facts": {
       "Radius": "197 km",
       "Distance from Saturn": "185,539 km",
@@ -342,6 +373,7 @@
     "radius_km": 764.0,
     "parent": "saturn",
     "orbit_km": 527040,
+    "tidally_locked": true,
     "facts": {
       "Radius": "764 km",
       "Distance from Saturn": "527,040 km",
@@ -362,6 +394,7 @@
     "radius_km": 734.3,
     "parent": "saturn",
     "orbit_km": 3561700,
+    "tidally_locked": true,
     "facts": {
       "Radius": "734 km",
       "Distance from Saturn": "3,561,700 km",
@@ -381,6 +414,9 @@
     "scene_mode": "solar_system",
     "radius_km": 25362,
     "orbit_au": 19.19,
+    "pole_ra_deg": 257.311,
+    "pole_dec_deg": -15.175,
+    "rotation_hours": -17.24,
     "facts": {
       "Radius": "25,362 km",
       "Distance from Sun": "19.19 AU",
@@ -401,6 +437,7 @@
     "radius_km": 235.8,
     "parent": "uranus",
     "orbit_km": 129846,
+    "tidally_locked": true,
     "facts": {
       "Radius": "236 km",
       "Distance from Uranus": "129,846 km",
@@ -421,6 +458,7 @@
     "radius_km": 578.9,
     "parent": "uranus",
     "orbit_km": 190929,
+    "tidally_locked": true,
     "facts": {
       "Radius": "579 km",
       "Distance from Uranus": "190,929 km",
@@ -441,6 +479,7 @@
     "radius_km": 788.4,
     "parent": "uranus",
     "orbit_km": 436298,
+    "tidally_locked": true,
     "facts": {
       "Radius": "788 km",
       "Distance from Uranus": "436,298 km",
@@ -461,6 +500,7 @@
     "radius_km": 761.4,
     "parent": "uranus",
     "orbit_km": 583511,
+    "tidally_locked": true,
     "facts": {
       "Radius": "761 km",
       "Distance from Uranus": "583,511 km",
@@ -480,6 +520,9 @@
     "scene_mode": "solar_system",
     "radius_km": 24622,
     "orbit_au": 30.07,
+    "pole_ra_deg": 299.36,
+    "pole_dec_deg": 43.46,
+    "rotation_hours": 16.11,
     "facts": {
       "Radius": "24,622 km",
       "Distance from Sun": "30.07 AU",
@@ -500,6 +543,7 @@
     "radius_km": 1353.4,
     "parent": "neptune",
     "orbit_km": 354759,
+    "tidally_locked": true,
     "facts": {
       "Radius": "1,353 km",
       "Distance from Neptune": "354,759 km",

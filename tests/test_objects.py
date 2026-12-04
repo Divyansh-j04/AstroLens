@@ -43,6 +43,33 @@ def test_every_moon_orbits_a_planet_in_the_catalogue():
         assert m.orbit_km and m.orbit_km > objects[m.parent].radius_km, m.id  # orbits outside its planet
 
 
+def test_axis_tilts_match_nasa_fact_sheets():
+    # The IAU pole directions in objects.json, turned into tilts against the planet's orbit
+    # (approximated by the ecliptic, whose north pole is at RA 270, Dec 66.56), must agree with
+    # NASA's planetary fact sheets: Earth 23.4, Uranus 97.8 (on its side), Venus 177.4 (upside down).
+    import math
+
+    nasa_obliquity = {"sun": 7.25, "mercury": 0.03, "venus": 177.4, "earth": 23.4, "mars": 25.2,
+                      "jupiter": 3.1, "saturn": 26.7, "uranus": 97.8, "neptune": 28.3}
+
+    def unit(ra, dec):
+        ra, dec = math.radians(ra), math.radians(dec)
+        return (math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec))
+
+    ecliptic_pole = unit(270, 66.5607)
+    objects = {o.id: o for o in load_objects()}
+    for body, expected in nasa_obliquity.items():
+        pole = unit(objects[body].pole_ra_deg, objects[body].pole_dec_deg)
+        tilt = math.degrees(math.acos(sum(a * b for a, b in zip(pole, ecliptic_pole))))
+        if objects[body].rotation_hours < 0:  # IAU "north" is on Earth's north side; NASA uses the spin axis
+            tilt = 180 - tilt
+        # orbits are inclined a few degrees to the ecliptic (Mercury 7), so allow for that
+        assert abs(tilt - expected) < (7.5 if body == "mercury" else 2.0), (body, round(tilt, 2))
+    # retrograde spinners: Venus and Uranus
+    assert objects["venus"].rotation_hours < 0 and objects["uranus"].rotation_hours < 0
+    assert all(o.tidally_locked for o in objects.values() if o.parent)
+
+
 def test_scene_mode_matches_group():
     for o in load_objects():
         expected = "solar_system" if o.group == "solar_system" else "deep_space"

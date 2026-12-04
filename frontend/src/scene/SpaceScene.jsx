@@ -31,7 +31,8 @@ export default function SpaceScene() {
     <div className="absolute inset-0">
       <Canvas camera={{ position: home.position, fov: 50, near: 0.1, far: CAMERA_FAR }} dpr={[1, 2]}>
         <color attach="background" args={['#000004']} />
-        <ambientLight intensity={0.12} />
+        {/* faint, so night sides are almost black as in spacecraft photos, with just a hint of shape */}
+        <ambientLight intensity={0.03} />
         <SunLight />
         <Suspense fallback={null}>
           <StarField />
