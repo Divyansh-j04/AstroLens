@@ -1,6 +1,6 @@
 """AstroLens API server.
 
-Phase 0: /health and /objects. Phase 3: /classify. Phase 4: /chat and /navigate.
+/health and /objects; /classify (photo -> top 3 + Grad-CAM); /chat (cited answers, rate limited); /navigate.
 Run from the backend folder:  uvicorn app.main:app --reload
 """
 
@@ -13,8 +13,11 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, ImageOps, UnidentifiedImageError
+
+from app.ratelimit import RateLimiter
 
 from app.schemas import (
     Candidate,
@@ -33,6 +36,13 @@ from app.schemas import (
 DATA_DIR = Path(__file__).parent / "data"
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024  # 8 MB
 MAX_PIXELS = 40_000_000  # refuse absurdly large images (e.g. 10,000 x 10,000) before decoding them
+
+# /chat limits (each answer uses the shared Groq allowance). Change them with environment variables.
+chat_limiter = RateLimiter(
+    per_minute=int(os.getenv("CHAT_PER_MINUTE", "6")),
+    per_day=int(os.getenv("CHAT_PER_DAY", "60")),
+    global_per_day=int(os.getenv("CHAT_GLOBAL_PER_DAY", "500")),
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("astrolens")
@@ -103,6 +113,14 @@ async def log_timing(request: Request, call_next):
     return response
 
 
+def visitor_id(request: Request) -> str:
+    """The visitor's address. Behind a host's proxy (Hugging Face) the browser's address is the first
+    entry of X-Forwarded-For. A visitor can fake that header, which is why there is also a global limit."""
+    forwarded = request.headers.get("x-forwarded-for", "")
+    first = forwarded.split(",")[0].strip()
+    return first or (request.client.host if request.client else "unknown")
+
+
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     clf = get_classifier()
@@ -165,9 +183,15 @@ def classify(file: UploadFile = File(...)) -> ClassifyResponse:
     )
 
 
-@app.post("/chat", response_model=ChatResponse, responses={400: {"model": ErrorResponse}, 503: {"model": ErrorResponse}})
-def chat(req: ChatRequest) -> ChatResponse:
+@app.post("/chat", response_model=ChatResponse,
+          responses={400: {"model": ErrorResponse}, 429: {"model": ErrorResponse}, 503: {"model": ErrorResponse}})
+def chat(req: ChatRequest, request: Request) -> ChatResponse | JSONResponse:
     """Answer a question from the collected texts only, with numbered sources."""
+    verdict = chat_limiter.check(visitor_id(request))
+    if not verdict.allowed:
+        log.info("chat: rate limited (%s)", verdict.message[:40])
+        return JSONResponse({"detail": verdict.message}, status_code=429,
+                            headers={"Retry-After": str(verdict.retry_after_s)})
     from app.nlp.chat import ChatUnavailable, answer_question
     from app.nlp.retriever import index_ready
 
