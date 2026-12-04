@@ -2,41 +2,41 @@
   "script": "frontend/scripts/check-live.mjs",
   "site": "https://astrolens-rho.vercel.app",
   "checked": "2026-12-04",
-  "page_load_ms": 4048,
+  "page_load_ms": 5955,
   "photo_saturn": {
     "card": "Saturn",
-    "first_upload_to_card_ms": 6947,
+    "first_upload_to_card_ms": 5912,
     "pass": true
   },
   "photo_person": {
     "classifier_alone_said": "jupiter 0.4974",
     "face_message_shown": true,
     "stayed_unknown": true,
-    "ms": 213,
+    "ms": 238,
     "pass": true
   },
   "photo_cat": {
     "unknown_shown": true,
-    "ms": 206,
+    "ms": 240,
     "pass": true
   },
   "command": {
     "text": "take me to the red planet",
     "card": "Mars",
-    "ms_to_card": 4936,
+    "ms_to_card": 4751,
     "pass": true
   },
   "chat": {
     "question": "Why is Mars red?",
-    "ms": 6613,
-    "answer": "Mars looks red because iron in its rocks and dust oxidizes, or rusts, giving the surface a reddish hue. The iron minerals in the Martian soil and dust are exposed to the thin atmosphere, so they turn into iron oxide and paint the planet red. This rusting process is why the planet is called the “Red Planet.”123",
+    "ms": 6592,
+    "answer": "Mars looks red because iron in its rocks and dust oxidizes, or rusts, giving the surface a reddish hue. The iron minerals in the Martian soil and dust are exposed to the thin atmosphere, so the oxidation process paints the planet’s surface with a red color. This rusting effect is why Mars is often called the “Red Planet.” 13",
     "refused": false,
-    "sources": 3,
+    "sources": 2,
     "pass": true
   },
   "chat_off_topic": {
     "question": "Who won the 2022 football World Cup?",
-    "ms": 1232,
+    "ms": 1240,
     "answer": "I don't know from my sources.",
     "refused": true,
     "sources": 0,
@@ -44,7 +44,7 @@
   },
   "command_not_included": {
     "text": "pluto",
-    "ms": 1237,
+    "ms": 1381,
     "answer": "I don't know from my sources.",
     "refused": true,
     "sources": 0,
