@@ -1,0 +1,53 @@
+{
+  "script": "frontend/scripts/check-live.mjs",
+  "site": "https://astrolens-rho.vercel.app",
+  "checked": "2026-12-04",
+  "page_load_ms": 4274,
+  "photo_saturn": {
+    "card": "Saturn",
+    "first_upload_to_card_ms": 6443,
+    "pass": true
+  },
+  "photo_cat": {
+    "unknown_shown": true,
+    "ms": 262,
+    "pass": true
+  },
+  "command": {
+    "text": "take me to the red planet",
+    "card": "Mars",
+    "ms_to_card": 5765,
+    "pass": true
+  },
+  "chat": {
+    "question": "Why is Mars red?",
+    "ms": 6170,
+    "answer": "Mars looks red because iron in its rocks and dust oxidizes, or rusts, giving the surface a reddish hue. The iron minerals in the Martian soil and dust are exposed to the thin atmosphere, so they form iron oxide that colors the planet’s surface. This rusting effect makes Mars appear mostly red from afar. 12",
+    "refused": false,
+    "sources": 2,
+    "pass": true
+  },
+  "chat_off_topic": {
+    "question": "Who won the 2022 football World Cup?",
+    "ms": 1662,
+    "answer": "I don't know from my sources.",
+    "refused": true,
+    "sources": 0,
+    "pass": true
+  },
+  "key_check": {
+    "responses_scanned": 61,
+    "megabytes_scanned": 63.6,
+    "responses_with_key": [],
+    "downloaded_separately": [
+      "/models/classifier.onnx",
+      "/models/minilm/model.onnx"
+    ],
+    "api_calls": [
+      "POST /api/chat"
+    ],
+    "pass": true
+  },
+  "console_errors": [],
+  "passed": "6/6"
+}

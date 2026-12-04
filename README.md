@@ -4,20 +4,20 @@ Upload a photo of a planet, nebula or star cluster. AstroLens recognises it, fli
 
 **Live page:** https://astrolens-rho.vercel.app · **Code:** https://github.com/Divyansh-j04/AstroLens · Started as a course project for CSE471 (Computer Vision) and CSE472 (Natural Language Processing).
 
-> The live page shows the 3D scene only. The server is not hosted permanently, so photo upload, chat and typed commands work only when you run AstroLens locally (see [Run it locally](#run-it-locally)) or while a [live demo](#live-demo-from-a-laptop) is running.
+Everything works on the live page. Photo recognition, typed commands and the chat's search run **in your browser** (the models are downloaded once, then cached); only the chat's final answer comes from a small Vercel function, which holds the language model's key so it never reaches the page.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     U[User] -->|photo / typed text / question| P[Page: React + Three.js<br>Vercel]
-    P -->|POST /classify| S[Server: FastAPI<br>Hugging Face Space]
-    P -->|POST /navigate| S
-    P -->|POST /chat| S
-    S --> C[EfficientNet-B0<br>+ Grad-CAM]
-    S --> M[MiniLM embeddings<br>nicknames + 1,961 text chunks]
-    S -->|5 numbered chunks + rules| L[Language model<br>gpt-oss-20b on Groq]
+    P --> C[In the browser: EfficientNet-B0<br>+ heatmap, ONNX]
+    P --> M[In the browser: MiniLM 8-bit<br>nicknames + 1,961 text chunks]
+    P -->|POST /api/chat: question + 5 chunk ids| F[Vercel function<br>holds the Groq key]
+    F -->|5 numbered chunks + rules| L[Language model<br>gpt-oss-20b on Groq]
 ```
+
+The same models also run on a FastAPI server (`backend/`), which is what you get when you [run it locally](#run-it-locally). The browser version gives the same answers; see the results below.
 
 - **Recognising photos (Computer Vision):** EfficientNet-B0, fine-tuned by transfer learning. Below a confidence threshold it says "not one of my known objects" instead of guessing. Grad-CAM shows which part of the photo decided the answer.
 - **Answering questions (NLP, retrieval-augmented generation):** the question is turned into a MiniLM embedding (MiniLM fine-tuned on astronomy questions by contrastive learning), the 5 closest paragraphs are found, and the language model may answer only from them, citing [1], [2]. If they don't hold the answer, it says "I don't know from my sources."
@@ -37,6 +37,17 @@ Every number comes from a file in [`ml/results/`](ml/results), written by the sc
 | Chat: answers containing the expected fact / citing a source | 36 of 38 / 38 of 38 | `rag_eval_summary.json` |
 | Typed commands sent to the right object | 41 of 47 | `rag_eval_summary.json` |
 | Search fine-tuning, 32 hand-written questions on unseen documents: right paragraph first / in top 5 | 5 → 10 / 16 → 19 | `retrieval_compare.json` |
+
+**The live page (browser version)** gives the same answers as the server:
+
+| What | Result | Source |
+| --- | --- | --- |
+| Test photos with the same top guess and the same "unknown" decision as PyTorch | 189 of 189 | `browser_check.json` |
+| Typed commands: same decision as Python on the same model / sent to the right object | 47 of 47 / 42 of 47 | `browser_check.json` |
+| Chat search: same 5 paragraphs as Python (any order) | 70 of 70 | `browser_check.json` |
+| Time in the browser, median: photo to answer / typed command / chat search | 249 ms / 9.9 ms / 17.9 ms | `browser_check.json` |
+| Live site check: Saturn photo, cat photo, "the red planet", a chat answer with sources, an off-topic question refused | 5 of 5 | `live_check.json` |
+| Live site check: responses scanned for the Groq key / containing it | 61 / 0 | `live_check.json` |
 
 Six of the 20 objects (Ring, Horsehead, Pleiades, Beehive, M13, Omega Centauri) had too few free-licence photos to train on; they are in the scene and the chat, but the classifier does not recognise them.
 
@@ -81,11 +92,11 @@ python ml\scripts\build_index.py --model fine-tuned   # MiniLM index
 python ml\scripts\eval_rag.py                   # chat and command evaluation
 ```
 
-Browser checks (from `frontend/`, using the installed Microsoft Edge): `node scripts/check-phase1.mjs`, `check-phase3.mjs`, `check-phase4.mjs`.
+Browser checks (from `frontend/`, using the installed Microsoft Edge): `node scripts/check-phase1.mjs`, `check-phase3.mjs`, `check-phase4.mjs`; for the browser version, `python ml\scripts\export_browser_models.py` (builds the browser models) then `node scripts/check-browser.mjs classifier navigate search`; and `node scripts/check-live.mjs` against the live page (uses 2 Groq requests).
 
-## Live demo from a laptop
+## Live demo from a laptop (server version)
 
-Makes the whole live page work for anyone, for as long as the script runs:
+Serves the page from your own running server instead of the browser models, for as long as the script runs:
 
 ```powershell
 winget install Cloudflare.cloudflared           # once
@@ -96,15 +107,14 @@ It starts the server, opens a temporary public `https://<random>.trycloudflare.c
 
 ## Deploy
 
-Not done yet: these steps put the server online so the live page can use it.
-
 ```powershell
-python deploy\push_space.py --wait              # server -> Hugging Face Space (needs HF_TOKEN in .env)
-python deploy\push_vercel.py --api https://<user>-astrolens.hf.space   # page -> Vercel (needs VERCEL_TOKEN)
-python deploy\push_space.py --origins https://<the Vercel address>     # allow the page to call the server
+python ml\scripts\export_browser_models.py      # browser models and the chat function's data
+python deploy\push_vercel.py                    # page + chat function -> Vercel (needs VERCEL_TOKEN and GROQ_API_KEY in .env)
 ```
 
-Add `GROQ_API_KEY` as a secret in the Space's settings.
+`push_vercel.py` stores `GROQ_API_KEY` on Vercel as a sensitive (write-only) variable, builds the page, uploads it with the chat function and creates a production deployment. The function answers only this site's page, accepts paragraph ids rather than text, and limits each visitor to 6 questions a minute and 60 a day (`CHAT_PER_MINUTE`, `CHAT_PER_DAY`, `CHAT_GLOBAL_PER_DAY` on Vercel change this).
+
+To deploy the server version instead, give the page a running server's address: `python deploy\push_vercel.py --api https://<server>`.
 
 ## Sources and licences
 
@@ -114,7 +124,8 @@ All training images, chat texts and scene pictures are free-licence (public doma
 
 - The classifier knows 14 objects. Other galaxies and nebulae often get a confident wrong guess instead of "not one of my objects".
 - Most training photos are processed archive images (Hubble, Webb, spacecraft); phone photos through a small telescope may score lower, and sideways photos are harder.
-- The chat knows only its 124 documents, and answers depend on Groq's free service.
+- The chat knows only its 124 documents, and answers depend on Groq's free service. Rate limits are counted per running copy of the Vercel function, so they are approximate; Groq's own daily limit is the final ceiling.
+- The first photo or typed command downloads the browser models (16.1 MB classifier, 23.0 MB MiniLM; `browser_export_check.json`), so it is slow on a weak connection. The browser MiniLM is 8-bit, which changes one typed-command decision out of 47 compared with the server.
 - The normal 3D view compresses sizes and distances; in the true view, small bodies and far pictures are drawn larger than real so they stay visible. The planets do not move along their orbits.
 
 ## Licence
