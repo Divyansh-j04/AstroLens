@@ -67,6 +67,9 @@ MOON_MAPS = {
 # average colour of the mapped surface (a display choice, not data), so the spheres do not look cut in half.
 FILL_UNMAPPED = {"io", "europa", "miranda", "ariel", "titania", "oberon", "triton"}
 UNMAPPED_BELOW = 10  # brightness (0-255) of the black "no data" areas
+# Titan's map shows its surface (Cassini radar and infrared), which is hidden from the eye by an orange haze.
+# The scene shows it as seen: the haze colour, with a faint trace of the surface (a display choice).
+HAZE = {"titan": ((210, 154, 69), 0.15)}  # colour, share of surface detail kept
 
 
 def fetch(url: str) -> bytes:
@@ -154,6 +157,14 @@ def fill_unmapped(path: Path) -> float:
     return float(area.mean())
 
 
+def add_haze(path: Path, colour: tuple[int, int, int], detail: float) -> None:
+    """Paint the map in the haze colour, keeping `detail` of the surface's brightness variation."""
+    grey = np.asarray(Image.open(path).convert("L"), dtype=np.float32) / 255
+    shade = (1 - detail) + detail * (grey / max(float(grey.mean()), 1e-6))
+    out = np.asarray(colour, dtype=np.float32) * shade[..., None]
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(path, "JPEG", quality=85)
+
+
 def is_placeholder(path: Path) -> bool:
     """Plain-colour stand-ins (ml/scripts/make_placeholder_textures.py) carry a JPEG comment saying so."""
     with Image.open(path) as img:
@@ -190,6 +201,8 @@ def main() -> None:
             if out_name.removesuffix(".jpg") in FILL_UNMAPPED:
                 filled = fill_unmapped(OUT_DIR / out_name)
                 print(f"  {out_name}: filled {filled:.0%} of the map (no data)", file=sys.stderr)
+            if out_name.removesuffix(".jpg") in HAZE:
+                add_haze(OUT_DIR / out_name, *HAZE[out_name.removesuffix(".jpg")])
         print(f"{out_name:<24} {size / 1024:7.0f} KB  {info['licence']:<14} {title}", file=sys.stderr)
         rows.append(f"| `{out_name}` | [{title}]({info['page']}) | {info['author']} | {info['licence']} |")
         time.sleep(8 if only else 2)  # be polite to Wikimedia

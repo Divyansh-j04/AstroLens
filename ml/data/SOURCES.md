@@ -31,7 +31,7 @@ Notes:
 | `europa.jpg` | [Europa Voyager GalileoSSI global mosaic.jpg](https://commons.wikimedia.org/wiki/File:Europa_Voyager_GalileoSSI_global_mosaic.jpg) | U.S. Geological Survey / Planetary Data System / Tammy Becker | Public domain |
 | `ganymede.jpg` | [Ganymede map by Askaniy.png](https://commons.wikimedia.org/wiki/File:Ganymede_map_by_Askaniy.png) | Askaniy Anpilogov, USGS, Björn Jónsson, NASA/JPL-Caltech/SwRI/MSSS/Brian Swift | CC BY-SA 3.0 |
 | `callisto.jpg` | [Callisto map by Askaniy.png](https://commons.wikimedia.org/wiki/File:Callisto_map_by_Askaniy.png) | Askaniy Anpilogov, John van Vliet | CC BY-SA 3.0 |
-| `titan.jpg` | [Titan map April 2011 full.png](https://commons.wikimedia.org/wiki/File:Titan_map_April_2011_full.png) | NASA | Public domain |
+| `titan.jpg` | [Titan map April 2011 full.png](https://commons.wikimedia.org/wiki/File:Titan_map_April_2011_full.png); recoloured to Titan's orange haze by `fetch_scene_images.py` (a display choice: the map is a near-infrared surface view, the eye sees the haze) | NASA | Public domain |
 | `enceladus.jpg` | [Enceladus Color Map.jpg](https://commons.wikimedia.org/wiki/File:Enceladus_Color_Map.jpg) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute | Public domain |
 | `mimas.jpg` | [Map of Mimas colorized 2014-04 PIA18437.jpg](https://commons.wikimedia.org/wiki/File:Map_of_Mimas_colorized_2014-04_PIA18437.jpg) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute | Public domain |
 | `rhea.jpg` | [Rhea Color Map.jpg](https://commons.wikimedia.org/wiki/File:Rhea_Color_Map.jpg) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute | Public domain |
