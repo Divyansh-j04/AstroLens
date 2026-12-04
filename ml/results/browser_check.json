@@ -8,9 +8,9 @@
     "top1_probability_difference_median": 0,
     "top1_probability_difference_max": 0.0001,
     "disagreements": [],
-    "model_load_ms": 752,
-    "model_ms_median": 53.9,
-    "photo_to_answer_ms_median": 60.7,
+    "model_load_ms": 1581,
+    "model_ms_median": 206.8,
+    "photo_to_answer_ms_median": 249,
     "heatmap_examples": "ml/results/browser_screens/heatmap_*.png (3)",
     "browser": "Microsoft Edge (headless), onnxruntime-web wasm, 1 thread",
     "console_errors": 0
@@ -18,19 +18,108 @@
   "checked": "2026-12-04",
   "navigate": {
     "phrases": 47,
-    "correct_browser": "41 of 47",
-    "correct_python_8bit": "41 of 47",
+    "correct_browser": "42 of 47",
+    "correct_python_8bit": "42 of 47",
     "correct_by_type": {
       "exact": 15,
       "nickname": 12,
       "typo": 9,
-      "moon": 5
+      "moon": 6
     },
     "same_decision_as_python": "47 of 47",
     "differences": [],
     "top_score_difference_max": 0,
-    "model_load_ms": 203,
-    "ms_median": 4.1,
+    "model_load_ms": 2044,
+    "ms_median": 9.9,
+    "console_errors": 0
+  },
+  "search": {
+    "questions": 70,
+    "same_top5_same_order": "68 of 70",
+    "same_top5_any_order": "70 of 70",
+    "differences": [
+      {
+        "query": "Triton: Which way does Triton orbit Neptune?",
+        "python": [
+          "triton/wikipedia#5",
+          "triton/nasa#0",
+          "triton/simple-wikipedia#1",
+          "triton/wikipedia#0",
+          "triton/wikipedia#6"
+        ],
+        "browser": [
+          "triton/wikipedia#5",
+          "triton/nasa#0",
+          "triton/wikipedia#0",
+          "triton/simple-wikipedia#1",
+          "triton/wikipedia#6"
+        ]
+      },
+      {
+        "query": "What is slowly eroding the dusty towers in M16?",
+        "python": [
+          "phobos/wikipedia#9",
+          "callisto/wikipedia#18",
+          "pleiades/wikipedia#21",
+          "eagle_nebula/wikipedia-pillars-of-creation#4",
+          "moon/wikipedia#23"
+        ],
+        "browser": [
+          "phobos/wikipedia#9",
+          "pleiades/wikipedia#21",
+          "callisto/wikipedia#18",
+          "eagle_nebula/wikipedia-pillars-of-creation#4",
+          "moon/wikipedia#23"
+        ]
+      }
+    ],
+    "index_load_ms": 32,
+    "search_ms_median": 17.9,
+    "console_errors": 0
+  },
+  "chat": {
+    "answers": [
+      {
+        "message": "Why is it red?",
+        "answer": "Mars looks red because iron in its rocks and dust oxidizes, or rusts, giving the surface a reddish hue. The iron minerals in the Martian soil and dust are what make the planet appear mostly red from afar. [1][3]",
+        "refused": false,
+        "cited": [
+          "Mars",
+          "Mars: Facts"
+        ],
+        "sources": [
+          "mars",
+          "mars",
+          "mars",
+          "mars",
+          "mars"
+        ],
+        "retrieval_ms": 2282.7,
+        "llm_ms": 755,
+        "latency_ms": 3116
+      },
+      {
+        "message": "What is the best pizza topping?",
+        "answer": "I don't know from my sources.",
+        "refused": true,
+        "cited": [],
+        "sources": [
+          "callisto",
+          "io",
+          "earth",
+          "callisto",
+          "ganymede"
+        ],
+        "retrieval_ms": 25.4,
+        "llm_ms": 684,
+        "latency_ms": 721
+      }
+    ],
+    "requests_made": [
+      "/api/chat",
+      "/api/chat"
+    ],
+    "request_bodies_hold_only_ids": true,
     "console_errors": 0
   }
 }

@@ -16,14 +16,32 @@
   "embedder": {
     "model_file": "frontend/public/models/minilm/model.onnx",
     "size_mb_fp32": 90.4,
-    "size_mb_8bit": 22.9,
+    "size_mb_8bit": 23.0,
     "texts_compared": 235,
     "cosine_fp32_vs_pytorch_min": 1.0,
-    "cosine_8bit_vs_pytorch_min": 0.9047,
-    "cosine_8bit_vs_pytorch_median": 0.964,
+    "cosine_8bit_vs_pytorch_min": 0.9811,
+    "cosine_8bit_vs_pytorch_median": 0.9926,
     "alias_phrases": 138,
     "commands_correct_server": "41 of 47",
-    "commands_correct_8bit": "41 of 47",
-    "decisions_changed_by_8bit": []
+    "commands_correct_8bit": "42 of 47",
+    "decisions_changed_by_8bit": [
+      {
+        "text": "Jupiter's biggest moon",
+        "server": "clarify None",
+        "8-bit": "fly_to ganymede"
+      }
+    ]
+  },
+  "search": {
+    "paragraphs": 1961,
+    "vectors_mb": 3.01,
+    "list_kb": 115.0,
+    "function_data_mb": 2.43,
+    "embedding_seconds": 38.5,
+    "chat_questions_answer_in_top5_server": "38 of 38",
+    "chat_questions_answer_in_top5_8bit": "38 of 38",
+    "chat_questions_top5_overlap_median": 4.0,
+    "hard_questions_gold_in_top5_server": "19 of 32",
+    "hard_questions_gold_in_top5_8bit": "19 of 32"
   }
 }

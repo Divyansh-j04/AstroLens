@@ -21,7 +21,7 @@ Part "embedder":
   The fine-tuned MiniLM (backend/weights/minilm-astro) -> frontend/public/models/minilm/:
     model.onnx       text -> one normalised 384-number vector (the averaging over word pieces and the
                      length-1 scaling are inside the model), weights stored as 8-bit integers
-                     (onnxruntime's dynamic quantization: 90 MB -> about 23 MB);
+                     (onnxruntime's dynamic quantization, per channel: 90 MB -> about 23 MB);
     tokenizer.json   the same tokenizer file the Python model uses (read by @huggingface/tokenizers);
   and frontend/public/models/aliases.json + aliases.bin: every object name and nickname from
   objects.json with its vector, computed by that same 8-bit model, so the browser compares like with like.
@@ -29,9 +29,19 @@ Part "embedder":
   ml/data/eval/commands.json run through the server's matching rules with the 8-bit model
   (ml/results/navigate_reference.json is written for the browser check).
 
+Part "search" (run after "embedder"):
+  Every chat paragraph (backend/app/data/index/chunks.json) embedded by the same 8-bit model:
+    frontend/public/models/chunks.json + chunks.bin   for the browser: paragraph id, object, vector;
+    frontend/api/_chat_data.json                      for the /api/chat function: paragraph text, title,
+                                                      link and section, and the object names.
+  Check: the 38 answerable chat questions (is the expected answer in a top-5 paragraph, card open as in
+  the app) and the 32 hand-written hard questions (is a gold paragraph in the top 5, no card), on the
+  server's index and on the 8-bit one; ml/results/search_reference.json is written for the browser check.
+
 Usage (from the project root):
     python ml/scripts/export_browser_models.py --part classifier
     python ml/scripts/export_browser_models.py --part embedder
+    python ml/scripts/export_browser_models.py --part search
 """
 
 import argparse
@@ -204,7 +214,9 @@ def export_embedder() -> dict:
     onnx.checker.check_model(str(full))
     small = folder / "model.onnx"
     logging.getLogger().setLevel(logging.WARNING)  # the quantizer logs every layer at INFO level
-    quantize_dynamic(str(full), str(small), weight_type=QuantType.QInt8)
+    # One scale per row of weights (per-channel), unsigned 8-bit: on the hard search questions this keeps
+    # 19 of 32 like the full model, where one scale per matrix (signed) found 17.
+    quantize_dynamic(str(full), str(small), weight_type=QuantType.QUInt8, per_channel=True)
     shutil.copy2(embedder.FINETUNED_DIR / "tokenizer.json", folder / "tokenizer.json")
     shutil.copy2(embedder.FINETUNED_DIR / "tokenizer_config.json", folder / "tokenizer_config.json")
 
@@ -261,9 +273,83 @@ def export_embedder() -> dict:
     }
 
 
+CURRENT_OBJECT_BONUS = 0.10  # as in backend/app/nlp/retriever.py
+TOP_K = 5
+
+
+def top_k(scores: np.ndarray, object_ids: list[str], object_id: str | None, bonus: float) -> list[int]:
+    if object_id:
+        scores = scores + bonus * np.array([o == object_id for o in object_ids], dtype=np.float32)
+    return [int(i) for i in np.argsort(-scores, kind="stable")[:TOP_K]]
+
+
+def export_search() -> dict:
+    from eval_rag import contains
+
+    from app.nlp import embedder, retriever
+
+    embedder.use_model("fine-tuned")
+    folder = OUT / "minilm"
+    onnx8 = OnnxEmbedder(folder / "model.onnx", folder / "tokenizer.json")
+    chunks, server_vectors = retriever.load_index()
+    start = time.perf_counter()
+    vectors = onnx8([c["text"] for c in chunks])
+    embed_s = time.perf_counter() - start
+    ids = [c["id"] for c in chunks]
+    object_ids = [c["object_id"] for c in chunks]
+    write_vectors(OUT / "chunks", [{"id": c["id"], "object_id": c["object_id"]} for c in chunks], vectors,
+                  {"model": "minilm/model.onnx (8-bit)"})
+    objects = json.loads((ROOT / "backend" / "app" / "data" / "objects.json").read_text(encoding="utf-8"))
+    names = {o["id"]: o["name"] for o in objects}
+    api_dir = ROOT / "frontend" / "api"
+    api_dir.mkdir(exist_ok=True)
+    (api_dir / "_chat_data.json").write_text(json.dumps({
+        "objects": names,
+        "chunks": {c["id"]: {k: c[k] for k in ("object_id", "title", "url", "section", "text")} for c in chunks},
+    }, ensure_ascii=False), encoding="utf-8")
+
+    def server_scores(query: str) -> np.ndarray:
+        return server_vectors @ embedder.embed([query])[0]
+
+    def browser_scores(query: str) -> np.ndarray:
+        return vectors @ onnx8([query])[0]
+
+    qs = json.loads((ROOT / "ml" / "data" / "eval" / "rag_questions.json").read_text(encoding="utf-8"))["answerable"]
+    hard = json.loads((ROOT / "ml" / "data" / "eval" / "retrieval_hard.json").read_text(encoding="utf-8"))["questions"]
+    reference, found, gold_found, overlap = [], {"server": 0, "8-bit": 0}, {"server": 0, "8-bit": 0}, []
+    for q in qs:  # the app: card open, so the object's name goes in front and its paragraphs get the bonus
+        query = f"{names[q['object_id']]}: {q['q']}"
+        tops = {}
+        for label, fn in (("server", server_scores), ("8-bit", browser_scores)):
+            tops[label] = top_k(fn(query), object_ids, q["object_id"], CURRENT_OBJECT_BONUS)
+            found[label] += any(contains(chunks[i]["text"], q["expect"]) for i in tops[label])
+        overlap.append(len(set(tops["server"]) & set(tops["8-bit"])))
+        reference.append({"query": query, "object_id": q["object_id"], "top5": [ids[i] for i in tops["8-bit"]]})
+    for q in hard:  # no card, no bonus: only the model counts
+        for label, fn in (("server", server_scores), ("8-bit", browser_scores)):
+            top = top_k(fn(q["question"]), object_ids, None, 0.0)
+            gold_found[label] += any(ids[i] in q["gold"] for i in top)
+        reference.append({"query": q["question"], "object_id": None, "top5": [ids[i] for i in
+                          top_k(browser_scores(q["question"]), object_ids, None, 0.0)]})
+    (RESULTS / "search_reference.json").write_text(json.dumps(reference, indent=0), encoding="utf-8")
+    bin_file = OUT / "chunks.bin"
+    return {
+        "paragraphs": len(chunks),
+        "vectors_mb": round(bin_file.stat().st_size / 1e6, 2),
+        "list_kb": round((OUT / "chunks.json").stat().st_size / 1e3, 1),
+        "function_data_mb": round((api_dir / "_chat_data.json").stat().st_size / 1e6, 2),
+        "embedding_seconds": round(embed_s, 1),
+        "chat_questions_answer_in_top5_server": f"{found['server']} of {len(qs)}",
+        "chat_questions_answer_in_top5_8bit": f"{found['8-bit']} of {len(qs)}",
+        "chat_questions_top5_overlap_median": float(np.median(overlap)),
+        "hard_questions_gold_in_top5_server": f"{gold_found['server']} of {len(hard)}",
+        "hard_questions_gold_in_top5_8bit": f"{gold_found['8-bit']} of {len(hard)}",
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", choices=["classifier", "embedder"], required=True)
+    ap.add_argument("--part", choices=["classifier", "embedder", "search"], required=True)
     args = ap.parse_args()
     RESULTS.mkdir(exist_ok=True)
     out_file = RESULTS / "browser_export_check.json"
@@ -272,6 +358,8 @@ def main() -> None:
         results["classifier"] = export_classifier()
     if args.part == "embedder":
         results["embedder"] = export_embedder()
+    if args.part == "search":
+        results["search"] = export_search()
     out_file.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(json.dumps(results[args.part], indent=2))
 

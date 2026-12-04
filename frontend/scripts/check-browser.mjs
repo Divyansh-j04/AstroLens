@@ -11,9 +11,14 @@
  *               (MiniLM 8-bit + spelling + the server's rules). Compared with the same rules run in
  *               Python on the same 8-bit model (ml/results/navigate_reference.json): same decision per
  *               phrase, and the number right (fly_to the expected object).
+ *   search:     the 70 search questions of ml/results/search_reference.json (38 chat questions with the
+ *               card open, 32 hard ones without) through src/browser/search.js. Same 5 paragraphs, in
+ *               the same order, as Python on the same 8-bit model?
+ *   chat:       two real questions through src/api.js askChat (browser search, then this dev server's
+ *               /api/chat, which calls Groq with GROQ_API_KEY from .env). Opt-in: it uses 2 Groq requests.
  *
  * Writes ml/results/browser_check.json (one key per part) and ml/results/browser_screens/.
- * Usage (from frontend/):  node scripts/check-browser.mjs classifier navigate
+ * Usage (from frontend/):  node scripts/check-browser.mjs classifier navigate search
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -119,10 +124,69 @@ async function checkNavigate(page) {
   }
 }
 
+async function checkSearch(page) {
+  const reference = JSON.parse(await fs.readFile(path.join(RESULTS, 'search_reference.json'), 'utf8'))
+  const loadStart = Date.now()
+  await page.evaluate(async () => {
+    window.__search = await import('/src/browser/search.js')
+    await window.__search.loadSearch()
+  })
+  const loadMs = Date.now() - loadStart
+  const rows = []
+  for (const ref of reference) {
+    const r = await page.evaluate(async ({ query, objectId }) => {
+      const t0 = performance.now()
+      const hits = await window.__search.searchInBrowser(query, objectId)
+      return { ids: hits.map((h) => h.id), ms: performance.now() - t0 }
+    }, { query: ref.query, objectId: ref.object_id })
+    rows.push({ ref, r })
+  }
+  const sameOrder = rows.filter(({ ref, r }) => JSON.stringify(ref.top5) === JSON.stringify(r.ids)).length
+  const sameSet = rows.filter(({ ref, r }) => ref.top5.every((id) => r.ids.includes(id))).length
+  return {
+    questions: rows.length,
+    same_top5_same_order: `${sameOrder} of ${rows.length}`,
+    same_top5_any_order: `${sameSet} of ${rows.length}`,
+    differences: rows.filter(({ ref, r }) => JSON.stringify(ref.top5) !== JSON.stringify(r.ids))
+      .map(({ ref, r }) => ({ query: ref.query.slice(0, 70), python: ref.top5, browser: r.ids })),
+    index_load_ms: loadMs,
+    search_ms_median: +median(rows.map(({ r }) => r.ms)).toFixed(1),
+  }
+}
+
+async function checkChat(page) {
+  const requests = []
+  const onRequest = (r) => r.url().includes('/api/') && requests.push({ url: new URL(r.url()).pathname, body: r.postData() ?? '' })
+  page.on('request', onRequest)
+  const questions = [
+    { message: 'Why is it red?', objectId: 'mars' },
+    { message: 'What is the best pizza topping?', objectId: null },
+  ]
+  const answers = []
+  for (const q of questions) {
+    answers.push(await page.evaluate(async ({ message, objectId }) => {
+      const { askChat } = await import('/src/api.js')
+      try {
+        const r = await askChat(message, objectId, [])
+        return { message, answer: r.answer, refused: r.refused, cited: r.citations.filter((c) => c.cited).map((c) => c.title),
+          sources: r.citations.map((c) => c.object_id), retrieval_ms: r.retrieval_ms, llm_ms: r.llm_ms, latency_ms: r.latency_ms }
+      } catch (e) {
+        return { message, error: String(e.message ?? e) }
+      }
+    }, q))
+  }
+  page.off('request', onRequest)
+  return {
+    answers,
+    requests_made: requests.map((r) => r.url),
+    request_bodies_hold_only_ids: requests.every((r) => !r.body.includes('"text"') && JSON.parse(r.body).chunk_ids.length === 5),
+  }
+}
+
 async function main() {
   const parts = process.argv.slice(2)
-  if (!parts.length || parts.some((p) => !['classifier', 'navigate'].includes(p))) {
-    console.error('usage: node scripts/check-browser.mjs [classifier] [navigate]')
+  if (!parts.length || parts.some((p) => !['classifier', 'navigate', 'search', 'chat'].includes(p))) {
+    console.error('usage: node scripts/check-browser.mjs [classifier] [navigate] [search] [chat]')
     process.exit(2)
   }
   delete process.env.VITE_API_URL // browser mode
@@ -140,6 +204,8 @@ async function main() {
     await page.goto(`http://localhost:${PAGE_PORT}/?app`)
     if (parts.includes('classifier')) results.classifier = { ...(await checkClassifier(page)), console_errors: errors.length }
     if (parts.includes('navigate')) results.navigate = { ...(await checkNavigate(page)), console_errors: errors.length }
+    if (parts.includes('search')) results.search = { ...(await checkSearch(page)), console_errors: errors.length }
+    if (parts.includes('chat')) results.chat = { ...(await checkChat(page)), console_errors: errors.length }
   } finally {
     await browser.close()
     await server.close()

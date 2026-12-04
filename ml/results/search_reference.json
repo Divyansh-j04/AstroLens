@@ -1,0 +1,772 @@
+[
+{
+"query": "Sun: How old is the Sun?",
+"object_id": "sun",
+"top5": [
+"sun/wikipedia#38",
+"sun/simple-wikipedia#4",
+"sun/wikipedia#40",
+"sun/simple-wikipedia#6",
+"sun/wikipedia#2"
+]
+},
+{
+"query": "Sun: How hot is the Sun's core?",
+"object_id": "sun",
+"top5": [
+"sun/nasa-facts#10",
+"sun/wikipedia#11",
+"sun/wikipedia#14",
+"sun/nasa-facts#4",
+"sun/wikipedia#40"
+]
+},
+{
+"query": "Mercury: How long is a year on Mercury?",
+"object_id": "mercury",
+"top5": [
+"mercury/wikipedia#27",
+"mercury/wikipedia#1",
+"mercury/wikipedia#31",
+"mercury/wikipedia#2",
+"mercury/wikipedia#26"
+]
+},
+{
+"query": "Mercury: Does Mercury have any moons?",
+"object_id": "mercury",
+"top5": [
+"mercury/simple-wikipedia#1",
+"mercury/simple-wikipedia#3",
+"mercury/simple-wikipedia#2",
+"mercury/wikipedia#4",
+"mercury/wikipedia#2"
+]
+},
+{
+"query": "Venus: Why is Venus the hottest planet?",
+"object_id": "venus",
+"top5": [
+"venus/nasa-facts#0",
+"venus/simple-wikipedia#2",
+"venus/nasa#0",
+"venus/wikipedia#0",
+"venus/wikipedia#20"
+]
+},
+{
+"query": "Venus: Which way does Venus spin compared with most planets?",
+"object_id": "venus",
+"top5": [
+"venus/simple-wikipedia#1",
+"venus/wikipedia#24",
+"venus/wikipedia#29",
+"venus/wikipedia#33",
+"venus/wikipedia#1"
+]
+},
+{
+"query": "Earth: How much of Earth's surface is covered by water?",
+"object_id": "earth",
+"top5": [
+"earth/wikipedia#25",
+"earth/wikipedia#52",
+"earth/wikipedia#0",
+"earth/simple-wikipedia#25",
+"earth/wikipedia#24"
+]
+},
+{
+"query": "Earth: How old is the Earth?",
+"object_id": "earth",
+"top5": [
+"earth/wikipedia#63",
+"earth/nasa-facts#1",
+"earth/simple-wikipedia#4",
+"earth/wikipedia#4",
+"earth/wikipedia#64"
+]
+},
+{
+"query": "Moon: How did the Moon form?",
+"object_id": "moon",
+"top5": [
+"moon/nasa#1",
+"moon/simple-wikipedia#1",
+"moon/wikipedia#64",
+"moon/nasa#2",
+"moon/wikipedia#10"
+]
+},
+{
+"query": "Moon: When did humans first land on the Moon?",
+"object_id": "moon",
+"top5": [
+"moon/simple-wikipedia#7",
+"moon/wikipedia#4",
+"moon/wikipedia#68",
+"moon/wikipedia#67",
+"moon/wikipedia#76"
+]
+},
+{
+"query": "Mars: What is the largest volcano on Mars?",
+"object_id": "mars",
+"top5": [
+"mars/simple-wikipedia#8",
+"mars/nasa-facts#6",
+"mars/wikipedia#18",
+"mars/wikipedia#1",
+"mars/simple-wikipedia#0"
+]
+},
+{
+"query": "Mars: What are the names of the moons of Mars?",
+"object_id": "mars",
+"top5": [
+"mars/wikipedia#15",
+"mars/nasa-facts#3",
+"mars/nasa-facts#0",
+"mars/simple-wikipedia#0",
+"mars/wikipedia#16"
+]
+},
+{
+"query": "Jupiter: What is the Great Red Spot?",
+"object_id": "jupiter",
+"top5": [
+"jupiter/wikipedia#24",
+"jupiter/wikipedia#22",
+"jupiter/wikipedia#40",
+"jupiter/nasa-facts#8",
+"jupiter/wikipedia#21"
+]
+},
+{
+"query": "Jupiter: How long is a day on Jupiter?",
+"object_id": "jupiter",
+"top5": [
+"jupiter/nasa-facts#2",
+"jupiter/nasa-facts#0",
+"jupiter/nasa#0",
+"jupiter/wikipedia#14",
+"jupiter/nasa-facts#8"
+]
+},
+{
+"query": "Saturn: What are Saturn's rings made of?",
+"object_id": "saturn",
+"top5": [
+"saturn/nasa-facts#3",
+"saturn/simple-wikipedia#1",
+"saturn/simple-wikipedia#12",
+"saturn/simple-wikipedia#10",
+"saturn/wikipedia#24"
+]
+},
+{
+"query": "Saturn: How long does Saturn take to orbit the Sun?",
+"object_id": "saturn",
+"top5": [
+"saturn/nasa-facts#2",
+"saturn/simple-wikipedia#0",
+"saturn/simple-wikipedia#7",
+"saturn/simple-wikipedia#6",
+"saturn/nasa-facts#1"
+]
+},
+{
+"query": "Uranus: Why does Uranus spin on its side?",
+"object_id": "uranus",
+"top5": [
+"uranus/nasa-facts#0",
+"uranus/nasa#0",
+"uranus/wikipedia#19",
+"uranus/nasa-facts#7",
+"uranus/wikipedia#21"
+]
+},
+{
+"query": "Uranus: Who discovered Uranus?",
+"object_id": "uranus",
+"top5": [
+"uranus/wikipedia#3",
+"uranus/wikipedia#60",
+"uranus/nasa-facts#0",
+"uranus/wikipedia#2",
+"uranus/wikipedia#13"
+]
+},
+{
+"query": "Neptune: How fast are the winds on Neptune?",
+"object_id": "neptune",
+"top5": [
+"neptune/wikipedia#27",
+"neptune/simple-wikipedia#9",
+"neptune/nasa-facts#8",
+"neptune/wikipedia#17",
+"neptune/nasa-facts#7"
+]
+},
+{
+"query": "Neptune: How was Neptune discovered?",
+"object_id": "neptune",
+"top5": [
+"neptune/simple-wikipedia#4",
+"neptune/nasa#0",
+"neptune/simple-wikipedia#1",
+"neptune/wikipedia#7",
+"neptune/simple-wikipedia#2"
+]
+},
+{
+"query": "Orion Nebula: How far away is the Orion Nebula?",
+"object_id": "orion_nebula",
+"top5": [
+"orion_nebula/wikipedia#0",
+"orion_nebula/simple-wikipedia#0",
+"orion_nebula/wikipedia#1",
+"orion_nebula/wikipedia#14",
+"crab_nebula/wikipedia#13"
+]
+},
+{
+"query": "Orion Nebula: What is the Trapezium?",
+"object_id": "orion_nebula",
+"top5": [
+"orion_nebula/wikipedia-trapezium-cluster#0",
+"orion_nebula/wikipedia-trapezium-cluster#1",
+"orion_nebula/nasa#1",
+"orion_nebula/wikipedia#2",
+"orion_nebula/simple-wikipedia#0"
+]
+},
+{
+"query": "Crab Nebula: In what year was the supernova that made the Crab Nebula seen?",
+"object_id": "crab_nebula",
+"top5": [
+"crab_nebula/simple-wikipedia#4",
+"crab_nebula/simple-wikipedia#2",
+"crab_nebula/wikipedia-sn-1054#0",
+"crab_nebula/wikipedia#5",
+"crab_nebula/wikipedia-sn-1054#5"
+]
+},
+{
+"query": "Crab Nebula: How fast does the Crab Pulsar spin?",
+"object_id": "crab_nebula",
+"top5": [
+"crab_nebula/wikipedia#16",
+"crab_nebula/wikipedia-crab-pulsar#6",
+"crab_nebula/wikipedia-crab-pulsar#0",
+"crab_nebula/wikipedia#9",
+"crab_nebula/wikipedia-crab-pulsar#4"
+]
+},
+{
+"query": "Ring Nebula: What kind of object is the Ring Nebula?",
+"object_id": "ring_nebula",
+"top5": [
+"ring_nebula/wikipedia-planetary-nebula#2",
+"ring_nebula/nasa#0",
+"ring_nebula/wikipedia-planetary-nebula#16",
+"ring_nebula/wikipedia-planetary-nebula#3",
+"ring_nebula/nasa#1"
+]
+},
+{
+"query": "Eagle Nebula: When did Hubble first photograph the Pillars of Creation?",
+"object_id": "eagle_nebula",
+"top5": [
+"eagle_nebula/wikipedia-pillars-of-creation#0",
+"eagle_nebula/wikipedia-pillars-of-creation#6",
+"eagle_nebula/wikipedia-pillars-of-creation#4",
+"eagle_nebula/wikipedia-pillars-of-creation#7",
+"eagle_nebula/nasa#1"
+]
+},
+{
+"query": "Carina Nebula: What is Eta Carinae?",
+"object_id": "carina_nebula",
+"top5": [
+"carina_nebula/wikipedia-eta-carinae#25",
+"carina_nebula/simple-wikipedia#0",
+"carina_nebula/wikipedia#0",
+"carina_nebula/wikipedia-eta-carinae#13",
+"carina_nebula/wikipedia-eta-carinae#31"
+]
+},
+{
+"query": "Horsehead Nebula: What makes the Horsehead Nebula look dark?",
+"object_id": "horsehead_nebula",
+"top5": [
+"horsehead_nebula/wikipedia#1",
+"horsehead_nebula/simple-wikipedia#1",
+"horsehead_nebula/wikipedia#0",
+"horsehead_nebula/simple-wikipedia#0",
+"horsehead_nebula/wikipedia-ic-434#1"
+]
+},
+{
+"query": "Pleiades: How old are the stars in the Pleiades?",
+"object_id": "pleiades",
+"top5": [
+"pleiades/wikipedia#19",
+"pleiades/wikipedia-pleiades-in-folklore-and-literature#2",
+"pleiades/wikipedia#8",
+"pleiades/simple-wikipedia#0",
+"pleiades/wikipedia#1"
+]
+},
+{
+"query": "Hercules Cluster (M13): What message was sent toward M13, and when?",
+"object_id": "hercules_cluster",
+"top5": [
+"hercules_cluster/wikipedia-arecibo-message#1",
+"hercules_cluster/wikipedia#5",
+"hercules_cluster/wikipedia#4",
+"hercules_cluster/wikipedia-arecibo-message#0",
+"hercules_cluster/wikipedia#0"
+]
+},
+{
+"query": "Io: How many volcanoes does Io have?",
+"object_id": "io",
+"top5": [
+"io/nasa#0",
+"io/simple-wikipedia#0",
+"io/wikipedia#41",
+"io/wikipedia#42",
+"io/wikipedia#43"
+]
+},
+{
+"query": "Ganymede: Is Ganymede bigger than Mercury?",
+"object_id": "ganymede",
+"top5": [
+"ganymede/wikipedia#11",
+"ganymede/wikipedia#10",
+"ganymede/simple-wikipedia#0",
+"ganymede/wikipedia#0",
+"mercury/simple-wikipedia#3"
+]
+},
+{
+"query": "Titan: What are Titan's lakes made of?",
+"object_id": "titan",
+"top5": [
+"titan/simple-wikipedia#3",
+"titan/wikipedia#1",
+"titan/wikipedia#22",
+"titan/simple-wikipedia#5",
+"titan/simple-wikipedia#0"
+]
+},
+{
+"query": "Enceladus: What sprays out of Enceladus's geysers?",
+"object_id": "enceladus",
+"top5": [
+"enceladus/simple-wikipedia#0",
+"enceladus/wikipedia#37",
+"enceladus/nasa#3",
+"enceladus/nasa#0",
+"enceladus/wikipedia#12"
+]
+},
+{
+"query": "Triton: Which way does Triton orbit Neptune?",
+"object_id": "triton",
+"top5": [
+"triton/wikipedia#5",
+"triton/nasa#0",
+"triton/simple-wikipedia#1",
+"triton/wikipedia#0",
+"triton/wikipedia#6"
+]
+},
+{
+"query": "Phobos: Who discovered Phobos?",
+"object_id": "phobos",
+"top5": [
+"phobos/wikipedia#9",
+"phobos/wikipedia#3",
+"phobos/wikipedia#0",
+"phobos/wikipedia#2",
+"phobos/wikipedia#15"
+]
+},
+{
+"query": "Mimas: What is the giant crater on Mimas called?",
+"object_id": "mimas",
+"top5": [
+"mimas/simple-wikipedia#0",
+"mimas/simple-wikipedia#1",
+"mimas/wikipedia#10",
+"mimas/nasa#1",
+"mimas/wikipedia#3"
+]
+},
+{
+"query": "Callisto: How far is Callisto from Jupiter?",
+"object_id": "callisto",
+"top5": [
+"callisto/wikipedia#7",
+"callisto/wikipedia#3",
+"callisto/simple-wikipedia#0",
+"callisto/wikipedia#0",
+"callisto/wikipedia#30"
+]
+},
+{
+"query": "Which star in the big southern nebula could explode as a supernova at any time?",
+"object_id": null,
+"top5": [
+"crab_nebula/wikipedia#18",
+"crab_nebula/wikipedia#19",
+"carina_nebula/wikipedia-eta-carinae#57",
+"crab_nebula/wikipedia-sn-1054#1",
+"carina_nebula/wikipedia-eta-carinae#56"
+]
+},
+{
+"query": "How far away is the Great Nebula in the constellation of the keel?",
+"object_id": null,
+"top5": [
+"crab_nebula/wikipedia#13",
+"crab_nebula/wikipedia-sn-1054#26",
+"orion_nebula/wikipedia#0",
+"ring_nebula/wikipedia-planetary-nebula#20",
+"carina_nebula/wikipedia-eta-carinae#29"
+]
+},
+{
+"query": "What spinning dead star sits in the middle of the remnant of the 1054 explosion?",
+"object_id": null,
+"top5": [
+"crab_nebula/wikipedia-sn-1054#25",
+"crab_nebula/nasa#1",
+"crab_nebula/wikipedia-sn-1054#16",
+"crab_nebula/wikipedia-sn-1054#26",
+"crab_nebula/wikipedia-crab-pulsar#0"
+]
+},
+{
+"query": "Which unit of X-ray brightness is named after a nebula?",
+"object_id": null,
+"top5": [
+"crab_nebula/wikipedia-crab-pulsar#2",
+"crab_nebula/simple-wikipedia#1",
+"crab_nebula/wikipedia#22",
+"carina_nebula/wikipedia-eta-carinae#22",
+"crab_nebula/wikipedia#2"
+]
+},
+{
+"query": "Did a missile early-warning radar ever pick up the Crab's pulsar?",
+"object_id": null,
+"top5": [
+"crab_nebula/wikipedia-crab-pulsar#5",
+"crab_nebula/wikipedia-crab-pulsar#6",
+"crab_nebula/wikipedia-crab-pulsar#4",
+"crab_nebula/wikipedia#8",
+"crab_nebula/wikipedia#15"
+]
+},
+{
+"query": "Has the Crab been seen giving off ultra-high-energy gamma rays?",
+"object_id": null,
+"top5": [
+"crab_nebula/wikipedia-crab-pulsar#8",
+"crab_nebula/wikipedia#10",
+"crab_nebula/wikipedia#15",
+"crab_nebula/wikipedia#16",
+"crab_nebula/simple-wikipedia#1"
+]
+},
+{
+"query": "How tall are the Pillars of Creation?",
+"object_id": null,
+"top5": [
+"eagle_nebula/wikipedia-pillars-of-creation#3",
+"eagle_nebula/wikipedia-pillars-of-creation#7",
+"eagle_nebula/wikipedia-pillars-of-creation#2",
+"eagle_nebula/wikipedia#2",
+"eagle_nebula/wikipedia-pillars-of-creation#4"
+]
+},
+{
+"query": "What is slowly eroding the dusty towers in M16?",
+"object_id": null,
+"top5": [
+"phobos/wikipedia#9",
+"callisto/wikipedia#18",
+"pleiades/wikipedia#21",
+"eagle_nebula/wikipedia-pillars-of-creation#4",
+"moon/wikipedia#23"
+]
+},
+{
+"query": "Who found the smallest of the five big Uranian moons, and when?",
+"object_id": null,
+"top5": [
+"miranda/nasa#2",
+"titania/simple-wikipedia#0",
+"titania/wikipedia#2",
+"oberon/simple-wikipedia#0",
+"ariel/wikipedia#1"
+]
+},
+{
+"query": "Which Shakespeare character is Uranus V named after?",
+"object_id": null,
+"top5": [
+"miranda/wikipedia#2",
+"uranus/wikipedia#9",
+"ariel/wikipedia#2",
+"oberon/wikipedia#2",
+"uranus/wikipedia#12"
+]
+},
+{
+"query": "How was the planet beyond Uranus found with maths instead of a telescope?",
+"object_id": null,
+"top5": [
+"neptune/simple-wikipedia#2",
+"neptune/wikipedia#5",
+"neptune/wikipedia#1",
+"uranus/wikipedia#3",
+"uranus/simple-wikipedia#5"
+]
+},
+{
+"query": "Did Galileo see the eighth planet long before it was discovered?",
+"object_id": null,
+"top5": [
+"jupiter/wikipedia#39",
+"neptune/simple-wikipedia#2",
+"jupiter/simple-wikipedia#13",
+"neptune/simple-wikipedia#1",
+"neptune/nasa#0"
+]
+},
+{
+"query": "What gives the farthest planet its blue colour?",
+"object_id": null,
+"top5": [
+"neptune/simple-wikipedia#7",
+"neptune/wikipedia#22",
+"uranus/nasa-facts#5",
+"neptune/simple-wikipedia#0",
+"sun/simple-wikipedia#2"
+]
+},
+{
+"query": "What happened to the Great Dark Spot?",
+"object_id": null,
+"top5": [
+"neptune/wikipedia#30",
+"neptune/wikipedia#31",
+"neptune/simple-wikipedia#10",
+"neptune/simple-wikipedia#1",
+"neptune/wikipedia#29"
+]
+},
+{
+"query": "How much is the magnetic field of the outermost planet tilted?",
+"object_id": null,
+"top5": [
+"neptune/wikipedia#19",
+"uranus/wikipedia#48",
+"uranus/wikipedia#47",
+"ganymede/wikipedia#15",
+"uranus/nasa-facts#7"
+]
+},
+{
+"query": "Which of the sea-god planet's moons has the most stretched-out orbit?",
+"object_id": null,
+"top5": [
+"neptune/wikipedia#42",
+"neptune/simple-wikipedia#14",
+"jupiter/wikipedia#32",
+"enceladus/nasa#2",
+"iapetus/wikipedia#4"
+]
+},
+{
+"query": "What mission will fly past Neptune in 2038 to study Triton?",
+"object_id": null,
+"top5": [
+"neptune/simple-wikipedia#18",
+"neptune/wikipedia#49",
+"neptune/wikipedia#48",
+"triton/wikipedia#30",
+"triton/wikipedia#31"
+]
+},
+{
+"query": "Which big moon of Uranus is heavily cratered like Umbriel?",
+"object_id": null,
+"top5": [
+"oberon/simple-wikipedia#0",
+"oberon/nasa#0",
+"ariel/wikipedia#1",
+"uranus/wikipedia#53",
+"oberon/wikipedia#9"
+]
+},
+{
+"query": "How many stars are in the largest globular cluster of the Milky Way?",
+"object_id": null,
+"top5": [
+"omega_centauri/wikipedia#0",
+"omega_centauri/wikipedia-globular-cluster#7",
+"omega_centauri/simple-wikipedia#1",
+"omega_centauri/wikipedia-globular-cluster#6",
+"omega_centauri/wikipedia#2"
+]
+},
+{
+"query": "Can you see Omega Cen without a telescope?",
+"object_id": null,
+"top5": [
+"neptune/simple-wikipedia#15",
+"pleiades/nasa#2",
+"neptune/wikipedia#34",
+"crab_nebula/nasa#3",
+"mercury/wikipedia#39"
+]
+},
+{
+"query": "How dark is the surface of Mars's inner moon?",
+"object_id": null,
+"top5": [
+"iapetus/wikipedia#10",
+"mars/wikipedia#8",
+"mars/wikipedia#40",
+"mars/wikipedia#24",
+"moon/wikipedia#2"
+]
+},
+{
+"query": "What is the giant crater on Phobos called and how wide is it?",
+"object_id": null,
+"top5": [
+"phobos/simple-wikipedia#1",
+"phobos/nasa#0",
+"phobos/wikipedia#9",
+"phobos/simple-wikipedia#0",
+"phobos/wikipedia#7"
+]
+},
+{
+"query": "Will the bigger Martian moon break up into a ring around Mars?",
+"object_id": null,
+"top5": [
+"phobos/wikipedia#13",
+"mars/wikipedia#5",
+"phobos/nasa#0",
+"mars/nasa-facts#3",
+"phobos/wikipedia#12"
+]
+},
+{
+"query": "Why did some scientists once think Phobos was hollow?",
+"object_id": null,
+"top5": [
+"phobos/wikipedia#3",
+"phobos/wikipedia#5",
+"phobos/wikipedia#9",
+"phobos/wikipedia#15",
+"phobos/wikipedia#6"
+]
+},
+{
+"query": "Which mission plans to land on Phobos and bring samples back?",
+"object_id": null,
+"top5": [
+"deimos/simple-wikipedia#1",
+"phobos/wikipedia#22",
+"phobos/wikipedia#23",
+"phobos/wikipedia#21",
+"phobos/wikipedia#24"
+]
+},
+{
+"query": "What is the brightest star of the Seven Sisters?",
+"object_id": null,
+"top5": [
+"pleiades/wikipedia-pleiades-in-folklore-and-literature#25",
+"pleiades/wikipedia#18",
+"pleiades/wikipedia-pleiades-in-folklore-and-literature#32",
+"pleiades/wikipedia-pleiades-in-folklore-and-literature#24",
+"pleiades/wikipedia-pleiades-in-folklore-and-literature#23"
+]
+},
+{
+"query": "Why are planetary nebulae called that if they have nothing to do with planets?",
+"object_id": null,
+"top5": [
+"uranus/wikipedia#10",
+"ring_nebula/wikipedia-planetary-nebula#4",
+"moon/wikipedia#6",
+"ring_nebula/wikipedia-planetary-nebula#0",
+"uranus/wikipedia#12"
+]
+},
+{
+"query": "What mysterious element did astronomers once think made nebulae glow?",
+"object_id": null,
+"top5": [
+"orion_nebula/wikipedia#4",
+"ring_nebula/wikipedia-planetary-nebula#6",
+"ring_nebula/wikipedia-planetary-nebula#5",
+"crab_nebula/nasa#1",
+"orion_nebula/wikipedia#5"
+]
+},
+{
+"query": "How long is a day on the ringed planet?",
+"object_id": null,
+"top5": [
+"saturn/nasa-facts#2",
+"mercury/wikipedia#35",
+"mars/wikipedia#37",
+"saturn/simple-wikipedia#0",
+"earth/wikipedia#34"
+]
+},
+{
+"query": "What is the six-sided pattern at Saturn's north pole?",
+"object_id": null,
+"top5": [
+"saturn/wikipedia#14",
+"saturn/nasa-facts#7",
+"saturn/simple-wikipedia#5",
+"rhea/wikipedia#3",
+"saturn/simple-wikipedia#2"
+]
+},
+{
+"query": "What is the gap between Saturn's A and B rings called?",
+"object_id": null,
+"top5": [
+"saturn/nasa-facts#4",
+"saturn/simple-wikipedia#12",
+"saturn/nasa-facts#3",
+"saturn/simple-wikipedia#9",
+"mimas/wikipedia#6"
+]
+},
+{
+"query": "What are the rings of the sixth planet made of?",
+"object_id": null,
+"top5": [
+"uranus/simple-wikipedia#7",
+"saturn/simple-wikipedia#10",
+"uranus/simple-wikipedia#9",
+"saturn/nasa#0",
+"saturn/nasa-facts#3"
+]
+}
+]

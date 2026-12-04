@@ -6,6 +6,8 @@
 export const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 export const USE_SERVER = API_URL !== ''
 
+import { OBJECTS_BY_ID } from './objects'
+
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024 // must match MAX_UPLOAD_BYTES in backend/app/main.py
 const TIMEOUT_MS = 90_000 // a sleeping free-tier server can take up to a minute to wake up
 export const SLOW_AFTER_MS = 5_000 // after this, the page says the server may be waking up
@@ -101,9 +103,29 @@ async function postJson(path, body, timeoutMs = 60_000) {
   return response.json()
 }
 
-/** POST /chat: an answer from the collected texts, with numbered sources. */
-export const askChat = (message, objectId, history) =>
-  postJson('/chat', { message, object_id: objectId ?? null, history }, 90_000)
+/** A chat answer from the collected texts, with numbered sources.
+ *  Browser mode: the 5 closest paragraphs are found here, and /api/chat (this site's own function, which
+ *  holds the language-model key) writes the answer from them. Server mode: the server does both. */
+export async function askChat(message, objectId, history) {
+  if (USE_SERVER) return postJson('/chat', { message, object_id: objectId ?? null, history }, 90_000)
+  const start = performance.now()
+  let hits
+  try {
+    const { searchInBrowser } = await import('./browser/search')
+    const name = objectId ? OBJECTS_BY_ID[objectId]?.name : null // "how far is it?" -> "Mars: how far is it?"
+    hits = await searchInBrowser(name ? `${name}: ${message}` : message, objectId)
+  } catch {
+    throw new UploadError("Couldn't load the chat's search. Check your connection and try again.")
+  }
+  const retrievalMs = Math.round((performance.now() - start) * 10) / 10
+  const r = await postJson('/api/chat', { message, object_id: objectId ?? null, history, chunk_ids: hits.map((h) => h.id) }, 60_000)
+  return {
+    ...r,
+    citations: r.citations.map((c, i) => ({ ...c, score: hits[i]?.score })),
+    retrieval_ms: retrievalMs,
+    latency_ms: Math.round(performance.now() - start),
+  }
+}
 
 /** Typed text -> fly_to, clarify (two options) or chat. */
 export async function navigateText(text) {

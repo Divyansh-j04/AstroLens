@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "api/chat.mjs": { "includeFiles": "api/_chat_data.json", "maxDuration": 60 }
+  },
   "headers": [
     {
       "source": "/assets/(.*)",
@@ -6,6 +9,10 @@
     },
     {
       "source": "/(textures|data)/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+    },
+    {
+      "source": "/models/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
     },
     {

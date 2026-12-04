@@ -1,17 +1,27 @@
-"""Deploy the page to Vercel (static files), without the Vercel command-line tool.
+"""Deploy AstroLens to Vercel, without the Vercel command-line tool.
 
-1. Builds the page (npm run build) with VITE_API_URL set to the Space's address, so the built page
-   calls the deployed server.
-2. Uploads every file of frontend/dist through Vercel's REST API (each file once, identified by its
-   SHA-1), plus frontend/vercel.json (cache headers).
-3. Creates a production deployment of the project "astrolens" and waits until it is ready.
+Two kinds of build:
+- Browser version (default): the photo classifier, typed commands and chat search run in the visitor's
+  browser; only the chat's answer needs a server, the function frontend/api/chat.mjs, which holds the
+  Groq key. Needs the browser models (python ml/scripts/export_browser_models.py).
+- Server version (--api URL): the page calls a running AstroLens server at URL for everything.
 
-Reads VERCEL_TOKEN from .env (never printed). Uses only Python's built-in urllib. A token scoped to a
-team (e.g. "<name>'s projects", the Hobby team) needs that team's id on every request; it is looked
-up automatically (GET /v2/teams) unless VERCEL_TEAM_ID is set in .env.
+Steps:
+1. Browser version only: stores GROQ_API_KEY (and GROQ_MODEL, if set) from .env as "sensitive"
+   environment variables of the Vercel project. Vercel keeps them write-only: nobody can read them back,
+   and they never reach the page.
+2. Builds the page (npm run build), with VITE_API_URL set for the server version and unset otherwise.
+3. Uploads every file of frontend/dist through Vercel's REST API (each file once, identified by its
+   SHA-1), plus frontend/vercel.json and, for the browser version, api/chat.mjs and api/_chat_data.json.
+4. Creates a production deployment of the project "astrolens" and waits until it is ready.
+
+Reads VERCEL_TOKEN and GROQ_API_KEY from .env (never printed). Uses only Python's built-in urllib. A
+token scoped to a team (e.g. "<name>'s projects", the Hobby team) needs that team's id on every
+request; it is looked up automatically (GET /v2/teams) unless VERCEL_TEAM_ID is set in .env.
 
 Usage (from the project root):
-    python deploy/push_vercel.py --api https://<user>-astrolens.hf.space
+    python deploy/push_vercel.py                     # browser version
+    python deploy/push_vercel.py --api https://...   # server version
 """
 
 import argparse
@@ -37,7 +47,9 @@ PROJECT = "astrolens"
 TEAM_ID = ""  # filled in main(); added to every request as ?teamId=
 
 
-def call(method: str, path: str, token: str, body: bytes | None = None, headers: dict | None = None) -> dict:
+def call(method: str, path: str, token: str, body: bytes | None = None, headers: dict | None = None,
+         missing_ok: bool = False) -> dict | None:
+    """One Vercel API request. Exits on an HTTP error, except 404 with missing_ok (returns None)."""
     if TEAM_ID and "/v2/teams" not in path:
         path += ("&" if "?" in path else "?") + f"teamId={TEAM_ID}"
     req = urllib.request.Request(f"{API}{path}", data=body, method=method,
@@ -47,6 +59,8 @@ def call(method: str, path: str, token: str, body: bytes | None = None, headers:
             with urllib.request.urlopen(req, timeout=120) as r:
                 return json.loads(r.read() or b"{}")
         except urllib.error.HTTPError as err:
+            if missing_ok and err.code == 404:
+                return None
             detail = err.read().decode("utf-8", "replace")[:500]
             sys.exit(f"Vercel API {method} {path} failed: HTTP {err.code} {detail}")
         except (urllib.error.URLError, ConnectionError, TimeoutError) as err:
@@ -57,10 +71,34 @@ def call(method: str, path: str, token: str, body: bytes | None = None, headers:
     raise RuntimeError("unreachable")
 
 
+FUNCTION_FILES = ["api/chat.mjs", "api/_chat_data.json"]
+BROWSER_MODELS = ["models/classifier.onnx", "models/minilm/model.onnx", "models/aliases.bin", "models/chunks.bin"]
+
+
+def set_secret_env(token: str) -> None:
+    """Store the Groq settings from .env as sensitive production variables of the project (created if new)."""
+    if call("GET", f"/v9/projects/{PROJECT}", token, missing_ok=True) is None:
+        call("POST", "/v11/projects", token, json.dumps({"name": PROJECT, "framework": None}).encode(),
+             {"Content-Type": "application/json"})
+        print(f"Created the Vercel project {PROJECT}")
+    names = ["GROQ_API_KEY", "GROQ_MODEL"]
+    for name in names:
+        value = os.getenv(name, "").strip()
+        if not value:
+            if name == "GROQ_API_KEY":
+                sys.exit("GROQ_API_KEY is empty: the chat needs it (add it to .env).")
+            continue
+        body = {"key": name, "value": value, "type": "sensitive", "target": ["production"]}
+        call("POST", f"/v10/projects/{PROJECT}/env?upsert=true", token, json.dumps(body).encode(),
+             {"Content-Type": "application/json"})
+        print(f"Set {name} on Vercel (sensitive; value not shown)")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--api", required=True, help="the deployed server's address, e.g. https://user-astrolens.hf.space")
+    ap.add_argument("--api", help="server version: the running server's address (default: browser version)")
     args = ap.parse_args()
+    browser_version = not args.api
     load_dotenv(ROOT / ".env")
     token = os.getenv("VERCEL_TOKEN", "").strip()
     if not token:
@@ -77,13 +115,26 @@ def main() -> None:
             sys.exit("The token can reach several Vercel teams; set VERCEL_TEAM_ID in .env to choose one: "
                      + ", ".join(f"{t.get('slug')}={t['id']}" for t in teams))
 
-    print(f"Building the page with VITE_API_URL={args.api}")
+    if browser_version:
+        missing = [f for f in FUNCTION_FILES if not (FRONTEND / f).exists()]
+        missing += [f for f in BROWSER_MODELS if not (FRONTEND / "public" / f).exists()]
+        if missing:
+            sys.exit(f"Missing {', '.join(missing)}: run python ml/scripts/export_browser_models.py first.")
+        set_secret_env(token)
+
+    build_env = {k: v for k, v in os.environ.items() if k != "VITE_API_URL"}
+    if browser_version:
+        print("Building the browser version (no server address)")
+    else:
+        build_env["VITE_API_URL"] = args.api.rstrip("/")
+        print(f"Building the page with VITE_API_URL={build_env['VITE_API_URL']}")
     npm = "npm.cmd" if os.name == "nt" else "npm"
-    subprocess.run([npm, "run", "build"], cwd=FRONTEND, check=True,
-                   env={**os.environ, "VITE_API_URL": args.api.rstrip("/")})
+    subprocess.run([npm, "run", "build"], cwd=FRONTEND, check=True, env=build_env)
 
     files = [(p, p.relative_to(DIST).as_posix()) for p in sorted(DIST.rglob("*")) if p.is_file()]
     files.append((FRONTEND / "vercel.json", "vercel.json"))
+    if browser_version:
+        files += [(FRONTEND / f, f) for f in FUNCTION_FILES]
     listing = []
     for path, rel in files:
         data = path.read_bytes()
