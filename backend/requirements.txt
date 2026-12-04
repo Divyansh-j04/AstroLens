@@ -1,13 +1,14 @@
-﻿# Server (Phase 0). ML libraries are added in the phase that first needs them.
-fastapi==0.115.6
+# Server (Phase 0). ML libraries are added in the phase that first needs them.
+fastapi==0.165.1
+starlette==1.10.0  # pinned for its security fixes (request parsing)
 uvicorn[standard]==0.34.0
 pydantic==2.10.4
-python-multipart==0.0.20
+python-multipart==0.0.34
 python-dotenv==1.0.1
 httpx==0.28.1
 pytest==8.3.4
 groq==0.15.0
-pillow==11.1.0
+pillow==13.0.0  # 13.0 fixes many image-reader security bugs; uploads are limited to JPEG/PNG/WebP too
 # Classifier (Phase 3): the server runs the model on the CPU. These are the versions already used
 # for training (ml/requirements.txt); on a machine without an NVIDIA GPU pip gets the CPU build.
 torch==2.8.0

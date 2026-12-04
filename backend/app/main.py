@@ -36,6 +36,9 @@ from app.schemas import (
 DATA_DIR = Path(__file__).parent / "data"
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024  # 8 MB
 MAX_PIXELS = 40_000_000  # refuse absurdly large images (e.g. 10,000 x 10,000) before decoding them
+# Only these readers ever see an upload. Pillow can open dozens of formats (PSD, TIFF, JPEG 2000, ...), and
+# most of its security bugs are in those rarer readers; a photo from a phone or the web is one of these three.
+ALLOWED_FORMATS = ["JPEG", "PNG", "WEBP"]
 
 # /chat limits (each answer uses the shared Groq allowance). Change them with environment variables.
 chat_limiter = RateLimiter(
@@ -142,9 +145,9 @@ def read_image(file: UploadFile) -> Image.Image:
     if not data:
         raise HTTPException(400, "The file is empty.")
     try:
-        image = Image.open(io.BytesIO(data))
+        image = Image.open(io.BytesIO(data), formats=ALLOWED_FORMATS)
     except UnidentifiedImageError:
-        raise HTTPException(415, "That file is not an image. Please upload a JPEG, PNG or WebP photo.") from None
+        raise HTTPException(415, "That file is not a JPEG, PNG or WebP image. Please upload a photo in one of those formats.") from None
     if image.width * image.height > MAX_PIXELS:
         raise HTTPException(413, "That image has too many pixels. Please upload a smaller photo.")
     try:

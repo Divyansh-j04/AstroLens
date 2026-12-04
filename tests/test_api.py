@@ -103,3 +103,18 @@ def test_known_saturn_photo_is_classified_as_saturn():
     assert body["top3"][0]["id"] == "saturn"
     assert body["top3"][0]["name"] == "Saturn"  # name comes from objects.json
     assert not body["is_unknown"]
+
+
+def test_only_jpeg_png_and_webp_are_opened():
+    """Real images in other formats are refused before any decoding (Pillow's rarer readers are never used)."""
+    for fmt, mime in [("TIFF", "image/tiff"), ("BMP", "image/bmp"), ("GIF", "image/gif"), ("JPEG2000", "image/jp2")]:
+        buf = io.BytesIO()
+        Image.new("RGB", (64, 64), (200, 120, 40)).save(buf, fmt)
+        r = client.post("/classify", files={"file": (f"photo.{fmt.lower()}", buf.getvalue(), mime)})
+        assert r.status_code == 415, fmt
+        assert "JPEG, PNG or WebP" in r.json()["detail"]
+    for fmt in ("JPEG", "PNG", "WEBP"):
+        buf = io.BytesIO()
+        Image.new("RGB", (64, 64), (200, 120, 40)).save(buf, fmt)
+        r = client.post("/classify", files={"file": (f"photo.{fmt.lower()}", buf.getvalue(), f"image/{fmt.lower()}")})
+        assert r.status_code in (200, 503), fmt  # 503 only where no weights are installed
