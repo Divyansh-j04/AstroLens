@@ -1,0 +1,19 @@
+{
+  "classifier": {
+    "test_photos": 189,
+    "same_top1_as_pytorch": "189 of 189",
+    "top1_accuracy_pytorch": 0.9312,
+    "top1_accuracy_browser": 0.9312,
+    "same_unknown_decision": "189 of 189",
+    "top1_probability_difference_median": 0,
+    "top1_probability_difference_max": 0.0001,
+    "disagreements": [],
+    "model_load_ms": 752,
+    "model_ms_median": 52.6,
+    "photo_to_answer_ms_median": 60,
+    "heatmap_examples": "ml/results/browser_screens/heatmap_*.png (3)",
+    "browser": "Microsoft Edge (headless), onnxruntime-web wasm, 1 thread",
+    "console_errors": 0
+  },
+  "checked": "2026-12-04"
+}

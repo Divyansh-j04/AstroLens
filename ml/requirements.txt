@@ -7,3 +7,7 @@ torchvision==0.23.0
 scikit-learn==1.7.1
 matplotlib==3.10.5
 numpy==2.3.2
+# Browser version: export the classifier and MiniLM to ONNX (ml/scripts/export_browser_models.py).
+onnx==1.23.2
+onnxruntime==1.31.1
+onnxscript==0.7.2

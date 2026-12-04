@@ -1,6 +1,10 @@
-// Talks to the AstroLens server. The address comes from VITE_API_URL (set at build time for the
-// deployed page); during development it is the local uvicorn server.
-export const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
+// Where the page's AI runs.
+// - Browser mode (the default): photos and typed commands are handled on the visitor's own computer
+//   (src/browser/), and the chat's answer comes from this site's own /api/chat function.
+// - Server mode: when the page is built with VITE_API_URL (e.g. http://localhost:8000, or a demo
+//   tunnel), everything goes to that FastAPI server instead, as before.
+export const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+export const USE_SERVER = API_URL !== ''
 
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024 // must match MAX_UPLOAD_BYTES in backend/app/main.py
 const TIMEOUT_MS = 90_000 // a sleeping free-tier server can take up to a minute to wake up
@@ -15,9 +19,31 @@ export function checkFile(file) {
   if (file.size > MAX_UPLOAD_BYTES) throw new UploadError('That image is larger than 8 MB. Please choose a smaller photo.')
 }
 
-/** POST /classify. Resolves to the server's answer; rejects with an UploadError carrying a plain message. */
+/** Classify a photo. Resolves to { top3, is_unknown, threshold, known_classes, gradcam_png_base64, latency_ms };
+ *  rejects with an UploadError carrying a plain message. */
 export async function classifyImage(file) {
   checkFile(file)
+  return USE_SERVER ? classifyOnServer(file) : classifyHere(file)
+}
+
+async function classifyHere(file) {
+  let classify
+  try {
+    ;({ classifyInBrowser: classify } = await import('./browser/classifier'))
+  } catch {
+    throw new UploadError("Couldn't load the recogniser. Check your connection and try again.")
+  }
+  try {
+    return await classify(file)
+  } catch (err) {
+    if (err?.name === 'EncodingError' || err?.name === 'InvalidStateError')
+      throw new UploadError('The image could not be read; it may be damaged. Please try another photo.')
+    throw new UploadError("Couldn't run the recogniser in this browser. Check your connection and try again.")
+  }
+}
+
+/** POST /classify on the server. */
+async function classifyOnServer(file) {
   const body = new FormData()
   body.append('file', file)
   const controller = new AbortController()

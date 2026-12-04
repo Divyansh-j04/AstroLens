@@ -18,6 +18,8 @@ backend/weights/*
 *.pth
 ml/data/raw/
 ml/data/processed/
+# Browser copies of the models (built by ml/scripts/export_browser_models.py; weights stay out of git)
+frontend/public/models/
 
 # Editors and OS
 .vscode/

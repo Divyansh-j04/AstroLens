@@ -105,6 +105,7 @@ const look = (page) =>
 
 async function main() {
   await fs.mkdir(SHOTS, { recursive: true })
+  process.env.VITE_API_URL ??= 'http://localhost:8000' // server mode: this check fakes the server's answers
   const { createServer } = await import('vite')
   const server = await createServer({ root: FRONTEND, server: { port: PAGE_PORT, strictPort: true }, logLevel: 'warn' })
   await server.listen()

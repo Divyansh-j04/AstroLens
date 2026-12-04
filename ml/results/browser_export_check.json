@@ -1,0 +1,16 @@
+{
+  "classifier": {
+    "model_file": "frontend/public/models/classifier.onnx",
+    "size_mb": 16.09,
+    "opset": 17,
+    "test_photos": 189,
+    "same_top1_as_pytorch": "189 of 189",
+    "top1_accuracy_pytorch": 0.9312,
+    "top1_accuracy_onnx": 0.9312,
+    "largest_probability_difference": 4.5e-05,
+    "heatmap_vs_gradcam_correlation_min": 1.0,
+    "heatmap_vs_gradcam_correlation_median": 1.0,
+    "onnx_cpu_ms_median": 3.9,
+    "note": "Same preprocessing (PyTorch/PIL) for both; the browser's own resizing is checked separately."
+  }
+}
