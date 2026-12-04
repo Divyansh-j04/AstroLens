@@ -4,7 +4,7 @@ Upload a photo of a planet, nebula or star cluster. AstroLens recognises it, fli
 
 **Live page:** https://astrolens-rho.vercel.app · **Code:** https://github.com/Divyansh-j04/AstroLens · Started as a course project for CSE471 (Computer Vision) and CSE472 (Natural Language Processing).
 
-> The live page shows the 3D scene only. The server is not deployed yet, so photo upload, chat and typed commands work only when you run AstroLens locally (see [Run it locally](#run-it-locally)).
+> The live page shows the 3D scene only. The server is not hosted permanently, so photo upload, chat and typed commands work only when you run AstroLens locally (see [Run it locally](#run-it-locally)) or while a [live demo](#live-demo-from-a-laptop) is running.
 
 ## How it works
 
@@ -82,6 +82,17 @@ python ml\scripts\eval_rag.py                   # chat and command evaluation
 ```
 
 Browser checks (from `frontend/`, using the installed Microsoft Edge): `node scripts/check-phase1.mjs`, `check-phase3.mjs`, `check-phase4.mjs`.
+
+## Live demo from a laptop
+
+Makes the whole live page work for anyone, for as long as the script runs:
+
+```powershell
+winget install Cloudflare.cloudflared           # once
+python deploy\demo_tunnel.py                    # server + free Cloudflare tunnel + live page rebuilt to use it
+```
+
+It starts the server, opens a temporary public `https://<random>.trycloudflare.com` address to it (no Cloudflare account needed), rebuilds the Vercel page to call that address (needs `VERCEL_TOKEN` in `.env`), and stops everything on Ctrl+C. The address changes every run; the script rebuilds the page each time.
 
 ## Deploy
 
