@@ -22,7 +22,25 @@ Notes:
 - Moon counts change as new moons are confirmed, so they are marked "as of 2026".
 - Card summaries are short paraphrases of the cited articles, written in plain language.
 
-**Moon textures (added Nov 17, 2026).** `phobos.jpg` is the [Phobos Viking Mosaic](https://commons.wikimedia.org/wiki/File:Phobos_Viking_Mosaic_DLRcontrol_7200.jpg) (Planetary Data System / Phil Stooke, public domain). The other 15 moons currently use plain-colour placeholders made by `ml/scripts/make_placeholder_textures.py` (a display choice, no source), because Wikimedia rate-limited the downloads; the free-licence maps chosen for them are listed in `MOON_MAPS` in `ml/scripts/fetch_scene_images.py` and replace the placeholders when that script is run again.
+**Moon textures (added Nov 17, 2026; real maps Dec 5, 2026).** `phobos.jpg` is the [Phobos Viking Mosaic](https://commons.wikimedia.org/wiki/File:Phobos_Viking_Mosaic_DLRcontrol_7200.jpg) (Planetary Data System / Phil Stooke, public domain). The other 15 moon maps were downloaded with `python ml/scripts/fetch_scene_images.py`, replacing the plain-colour placeholders. Voyager 2 imaged only the southern halves of Miranda, Ariel, Titania, Oberon and Triton, and the Io and Europa maps have small black edges: those unmapped areas are filled with the average colour of the mapped surface (a display choice, not data; `fill_unmapped` in that script).
+
+| File | Commons source | Author | Licence |
+| --- | --- | --- | --- |
+| `deimos.jpg` | [Deimos color map.jpg](https://commons.wikimedia.org/wiki/File:Deimos_color_map.jpg) | Oleg-Pluton | CC BY-SA 3.0 |
+| `io.jpg` | [Io modest scale map Io SSI-only color SIMP0 med.cub.jpg](https://commons.wikimedia.org/wiki/File:Io_modest_scale_map_Io_SSI-only_color_SIMP0_med.cub.jpg) | USGS Astrogeology Science Center | Public domain |
+| `europa.jpg` | [Europa Voyager GalileoSSI global mosaic.jpg](https://commons.wikimedia.org/wiki/File:Europa_Voyager_GalileoSSI_global_mosaic.jpg) | U.S. Geological Survey / Planetary Data System / Tammy Becker | Public domain |
+| `ganymede.jpg` | [Ganymede map by Askaniy.png](https://commons.wikimedia.org/wiki/File:Ganymede_map_by_Askaniy.png) | Askaniy Anpilogov, USGS, Björn Jónsson, NASA/JPL-Caltech/SwRI/MSSS/Brian Swift | CC BY-SA 3.0 |
+| `callisto.jpg` | [Callisto map by Askaniy.png](https://commons.wikimedia.org/wiki/File:Callisto_map_by_Askaniy.png) | Askaniy Anpilogov, John van Vliet | CC BY-SA 3.0 |
+| `titan.jpg` | [Titan map April 2011 full.png](https://commons.wikimedia.org/wiki/File:Titan_map_April_2011_full.png) | NASA | Public domain |
+| `enceladus.jpg` | [Enceladus Color Map.jpg](https://commons.wikimedia.org/wiki/File:Enceladus_Color_Map.jpg) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute | Public domain |
+| `mimas.jpg` | [Map of Mimas colorized 2014-04 PIA18437.jpg](https://commons.wikimedia.org/wiki/File:Map_of_Mimas_colorized_2014-04_PIA18437.jpg) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute | Public domain |
+| `rhea.jpg` | [Rhea Color Map.jpg](https://commons.wikimedia.org/wiki/File:Rhea_Color_Map.jpg) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute | Public domain |
+| `iapetus.jpg` | [Iapetus Color Map.jpg](https://commons.wikimedia.org/wiki/File:Iapetus_Color_Map.jpg) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute | Public domain |
+| `miranda.jpg` | [Miranda map JPL USGS.jpg](https://commons.wikimedia.org/wiki/File:Miranda_map_JPL_USGS.jpg) | Caltech/JPL/USGS | Public domain |
+| `ariel.jpg` | [Ariel map JPL USGS.jpg](https://commons.wikimedia.org/wiki/File:Ariel_map_JPL_USGS.jpg) | Caltech/JPL/USGS | Public domain |
+| `titania.jpg` | [Titania map JPL USGS.jpg](https://commons.wikimedia.org/wiki/File:Titania_map_JPL_USGS.jpg) | Caltech/JPL/USGS | Public domain |
+| `oberon.jpg` | [Oberon map JPL USGS.jpg](https://commons.wikimedia.org/wiki/File:Oberon_map_JPL_USGS.jpg) | Caltech/JPL/USGS | Public domain |
+| `triton.jpg` | [Triton map no grid.jpg](https://commons.wikimedia.org/wiki/File:Triton_map_no_grid.jpg) | Image selection, radiometric calibration, geographic registration and photometric correction, and final mosaic assembly  | Public domain |
 
 ## Star catalogue (`frontend/public/data/hyg_stars.json`)
 
