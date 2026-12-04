@@ -105,5 +105,13 @@ async function postJson(path, body, timeoutMs = 60_000) {
 export const askChat = (message, objectId, history) =>
   postJson('/chat', { message, object_id: objectId ?? null, history }, 90_000)
 
-/** POST /navigate: fly_to, clarify (two options) or chat, for typed text. */
-export const navigateText = (text) => postJson('/navigate', { text }, 30_000)
+/** Typed text -> fly_to, clarify (two options) or chat. */
+export async function navigateText(text) {
+  if (USE_SERVER) return postJson('/navigate', { text }, 30_000)
+  try {
+    const { navigateInBrowser } = await import('./browser/navigator')
+    return await navigateInBrowser(text)
+  } catch {
+    throw new UploadError("Couldn't load the command matcher. Check your connection and try again.")
+  }
+}

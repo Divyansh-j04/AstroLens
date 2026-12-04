@@ -9,11 +9,28 @@
     "top1_probability_difference_max": 0.0001,
     "disagreements": [],
     "model_load_ms": 752,
-    "model_ms_median": 52.6,
-    "photo_to_answer_ms_median": 60,
+    "model_ms_median": 53.9,
+    "photo_to_answer_ms_median": 60.7,
     "heatmap_examples": "ml/results/browser_screens/heatmap_*.png (3)",
     "browser": "Microsoft Edge (headless), onnxruntime-web wasm, 1 thread",
     "console_errors": 0
   },
-  "checked": "2026-12-04"
+  "checked": "2026-12-04",
+  "navigate": {
+    "phrases": 47,
+    "correct_browser": "41 of 47",
+    "correct_python_8bit": "41 of 47",
+    "correct_by_type": {
+      "exact": 15,
+      "nickname": 12,
+      "typo": 9,
+      "moon": 5
+    },
+    "same_decision_as_python": "47 of 47",
+    "differences": [],
+    "top_score_difference_max": 0,
+    "model_load_ms": 203,
+    "ms_median": 4.1,
+    "console_errors": 0
+  }
 }

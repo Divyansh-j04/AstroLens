@@ -12,5 +12,18 @@
     "heatmap_vs_gradcam_correlation_median": 1.0,
     "onnx_cpu_ms_median": 3.9,
     "note": "Same preprocessing (PyTorch/PIL) for both; the browser's own resizing is checked separately."
+  },
+  "embedder": {
+    "model_file": "frontend/public/models/minilm/model.onnx",
+    "size_mb_fp32": 90.4,
+    "size_mb_8bit": 22.9,
+    "texts_compared": 235,
+    "cosine_fp32_vs_pytorch_min": 1.0,
+    "cosine_8bit_vs_pytorch_min": 0.9047,
+    "cosine_8bit_vs_pytorch_median": 0.964,
+    "alias_phrases": 138,
+    "commands_correct_server": "41 of 47",
+    "commands_correct_8bit": "41 of 47",
+    "decisions_changed_by_8bit": []
   }
 }

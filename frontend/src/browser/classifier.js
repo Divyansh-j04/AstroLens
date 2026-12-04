@@ -5,6 +5,7 @@
 import classifier from '@data/classifier.json'
 import { OBJECTS_BY_ID } from '../objects'
 import { normalisedCam, overlayPng } from './heatmap'
+import { sessionLoader } from './engine'
 import { resizeBilinear } from './resize'
 
 const MODEL_URL = '/models/classifier.onnx'
@@ -12,25 +13,8 @@ const RESIZE = classifier.resize // shorter side, before the centre crop (256)
 const SIZE = classifier.image_size // what the model sees (224)
 const CAM_SIZE = 7
 
-let sessionPromise = null
-
 /** Load onnxruntime-web and the model once, on the first photo; later photos reuse them. */
-export function loadClassifier() {
-  sessionPromise ??= (async () => {
-    const [ort, { default: wasmUrl }] = await Promise.all([
-      import('onnxruntime-web/wasm'),
-      import('onnxruntime-web/ort-wasm-simd-threaded.wasm?url'), // the engine's file, served by this site
-    ])
-    ort.env.wasm.wasmPaths = { wasm: wasmUrl }
-    ort.env.wasm.numThreads = 1 // several threads need special page headers; one is fast enough here
-    const session = await ort.InferenceSession.create(MODEL_URL, { executionProviders: ['wasm'] })
-    return { ort, session }
-  })().catch((err) => {
-    sessionPromise = null // let the next photo try again
-    throw err
-  })
-  return sessionPromise
-}
+export const loadClassifier = sessionLoader(MODEL_URL)
 
 /** Python's round(): halves go to the even neighbour (58.5 -> 58), as in torchvision's CenterCrop. */
 const roundHalfEven = (x) => (x % 1 === 0.5 ? 2 * Math.round(x / 2) : Math.round(x))

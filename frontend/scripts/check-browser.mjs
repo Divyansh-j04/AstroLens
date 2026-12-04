@@ -7,8 +7,13 @@
  *               ml/results/classifier_reference.json: same top-1, accuracy, the "unknown" decision,
  *               probability differences, and times. Three heatmaps are saved for a look by eye.
  *
+ *   navigate:   the 47 command phrases (ml/data/eval/commands.json) through src/browser/navigator.js
+ *               (MiniLM 8-bit + spelling + the server's rules). Compared with the same rules run in
+ *               Python on the same 8-bit model (ml/results/navigate_reference.json): same decision per
+ *               phrase, and the number right (fly_to the expected object).
+ *
  * Writes ml/results/browser_check.json (one key per part) and ml/results/browser_screens/.
- * Usage (from frontend/):  node scripts/check-browser.mjs classifier
+ * Usage (from frontend/):  node scripts/check-browser.mjs classifier navigate
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -84,10 +89,40 @@ async function checkClassifier(page) {
   }
 }
 
+async function checkNavigate(page) {
+  const reference = JSON.parse(await fs.readFile(path.join(RESULTS, 'navigate_reference.json'), 'utf8'))
+  const loadStart = Date.now()
+  await page.evaluate(async () => {
+    window.__nav = await import('/src/browser/navigator.js')
+    await window.__nav.loadNavigator()
+  })
+  const loadMs = Date.now() - loadStart
+  const rows = []
+  for (const ref of reference) {
+    const r = await page.evaluate((text) => window.__nav.navigateInBrowser(text), ref.text)
+    rows.push({ ref, r, correct: r.intent === 'fly_to' && r.object_id === ref.expect })
+  }
+  const differ = rows.filter(({ ref, r }) => ref.intent !== r.intent || ref.object_id !== r.object_id)
+  const scoreDiffs = rows.map(({ ref, r }) => Math.abs(ref.score - r.score))
+  const byType = {}
+  for (const { ref, correct } of rows) byType[ref.type] = (byType[ref.type] ?? 0) + (correct ? 1 : 0)
+  return {
+    phrases: rows.length,
+    correct_browser: `${rows.filter((x) => x.correct).length} of ${rows.length}`,
+    correct_python_8bit: `${reference.filter((x) => x.correct).length} of ${reference.length}`,
+    correct_by_type: byType,
+    same_decision_as_python: `${rows.length - differ.length} of ${rows.length}`,
+    differences: differ.map(({ ref, r }) => ({ text: ref.text, python: `${ref.intent} ${ref.object_id}`, browser: `${r.intent} ${r.object_id}` })),
+    top_score_difference_max: +Math.max(...scoreDiffs).toFixed(4),
+    model_load_ms: loadMs,
+    ms_median: +median(rows.map(({ r }) => r.latency_ms)).toFixed(1),
+  }
+}
+
 async function main() {
   const parts = process.argv.slice(2)
-  if (!parts.length || parts.some((p) => !['classifier'].includes(p))) {
-    console.error('usage: node scripts/check-browser.mjs classifier')
+  if (!parts.length || parts.some((p) => !['classifier', 'navigate'].includes(p))) {
+    console.error('usage: node scripts/check-browser.mjs [classifier] [navigate]')
     process.exit(2)
   }
   delete process.env.VITE_API_URL // browser mode
@@ -104,6 +139,7 @@ async function main() {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
     await page.goto(`http://localhost:${PAGE_PORT}/?app`)
     if (parts.includes('classifier')) results.classifier = { ...(await checkClassifier(page)), console_errors: errors.length }
+    if (parts.includes('navigate')) results.navigate = { ...(await checkNavigate(page)), console_errors: errors.length }
   } finally {
     await browser.close()
     await server.close()
