@@ -8,9 +8,9 @@
     "top1_probability_difference_median": 0,
     "top1_probability_difference_max": 0.0001,
     "disagreements": [],
-    "model_load_ms": 1581,
-    "model_ms_median": 206.8,
-    "photo_to_answer_ms_median": 249,
+    "model_load_ms": 2326,
+    "model_ms_median": 234.2,
+    "photo_to_answer_ms_median": 242.2,
     "heatmap_examples": "ml/results/browser_screens/heatmap_*.png (3)",
     "browser": "Microsoft Edge (headless), onnxruntime-web wasm, 1 thread",
     "console_errors": 0
@@ -120,6 +120,18 @@
       "/api/chat"
     ],
     "request_bodies_hold_only_ids": true,
+    "console_errors": 0
+  },
+  "faces": {
+    "face_threshold": 0.85,
+    "photos": 266,
+    "same_face_decision_as_python": "266 of 266",
+    "face_score_difference_median": 0,
+    "face_score_difference_max": 0,
+    "test_photos_rejected_for_a_face": 0,
+    "people_rejected_python": "76 of 77",
+    "people_rejected_browser": "76 of 77",
+    "differences": [],
     "console_errors": 0
   }
 }

@@ -90,7 +90,8 @@ class ClassifyResponse(BaseModel):
     """Answer to POST /classify."""
 
     top3: list[Guess] = Field(min_length=3, max_length=3)
-    is_unknown: bool  # True when the best guess is below the threshold: "not one of my known objects"
+    is_unknown: bool  # True when the best guess is below the threshold, or a face was found: "not one of my objects"
+    face_detected: bool  # True when the photo shows a human face (app/cv/faces.py)
     threshold: float
     known_classes: int  # how many objects the classifier can recognise
     gradcam_png_base64: str  # the photo (as the model saw it) with the Grad-CAM heatmap over it

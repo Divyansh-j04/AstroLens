@@ -3,6 +3,7 @@
 import base64
 import csv
 import io
+import json
 from pathlib import Path
 
 import pytest
@@ -74,6 +75,7 @@ def test_classify_returns_top3_heatmap_and_threshold():
     assert probs == sorted(probs, reverse=True)
     assert {g["id"] for g in body["top3"]} <= set(clf.classes)
     assert body["threshold"] == clf.threshold
+    assert body["face_detected"] is False  # a black square has no face
     assert body["is_unknown"] == (probs[0] < clf.threshold)
     assert body["known_classes"] == len(clf.classes)
     heat = Image.open(io.BytesIO(base64.b64decode(body["gradcam_png_base64"])))
@@ -103,6 +105,34 @@ def test_known_saturn_photo_is_classified_as_saturn():
     assert body["top3"][0]["id"] == "saturn"
     assert body["top3"][0]["name"] == "Saturn"  # name comes from objects.json
     assert not body["is_unknown"]
+    assert not body["face_detected"]
+
+
+def a_portrait_taken_for_a_planet() -> Path | None:
+    """A photo of a person the classifier alone accepted as a space object, but which has a clear face
+    (ml/results/face_check.json), if the (uncommitted) photos are on this machine."""
+    check = ROOT / "ml" / "results" / "face_check.json"
+    if not check.exists():
+        return None
+    result = json.loads(check.read_text(encoding="utf-8"))
+    for item in result["people"]["accepted_before"]:
+        path = ROOT / "ml" / "data" / "raw" / item["file"]
+        if item["face"] >= result["face_threshold"] and path.exists():
+            return path
+    return None
+
+
+@needs_model
+@pytest.mark.skipif(a_portrait_taken_for_a_planet() is None, reason="photos of people are not on this machine")
+@pytest.mark.skipif(get_classifier() is None or get_classifier().faces is None, reason="face model not installed")
+def test_portrait_is_not_a_space_object():
+    path = a_portrait_taken_for_a_planet()
+    r = client.post("/classify", files={"file": (path.name, path.read_bytes(), "image/jpeg")})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["top3"][0]["prob"] >= body["threshold"]  # confident enough to pass the old check alone
+    assert body["face_detected"]
+    assert body["is_unknown"]
 
 
 def test_only_jpeg_png_and_webp_are_opened():

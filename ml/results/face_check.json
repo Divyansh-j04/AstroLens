@@ -1,0 +1,1392 @@
+{
+ "script": "ml/scripts/eval_faces.py",
+ "rule": "not one of my objects if top-1 confidence < 0.46 or face score >= 0.85",
+ "face_model": "YuNet 2023mar (OpenCV Zoo, MIT licence), backend/weights/face_detection_yunet_2023mar.onnx",
+ "face_threshold": 0.85,
+ "face_threshold_rule": "highest face score on training and validation space photos + 0.02, rounded up to 0.05",
+ "space_photos_checked_for_the_cut_off": 1212,
+ "highest_face_score_on_space_photos": {
+  "train_and_val": 0.8126,
+  "test": 0.6586
+ },
+ "space_photos_scoring_0.5_or_more": 87,
+ "test_set": {
+  "photos": 189,
+  "rejected_before": 9,
+  "rejected_after": 9,
+  "faces_found": 0,
+  "correct_before": 170,
+  "correct_after": 170
+ },
+ "unknown_set": {
+  "photos": 66,
+  "rejected_before": 40,
+  "rejected_after": 40,
+  "faces_found": 1
+ },
+ "people": {
+  "photos": 77,
+  "rejected_before": 72,
+  "rejected_after": 76,
+  "faces_found": 59,
+  "by_category": {
+   "Human faces": {
+    "photos": 50,
+    "rejected_before": 45,
+    "rejected_after": 49,
+    "faces_found": 37
+   },
+   "Close-up portraits": {
+    "photos": 9,
+    "rejected_before": 9,
+    "rejected_after": 9,
+    "faces_found": 7
+   },
+   "Portraits of women": {
+    "photos": 18,
+    "rejected_before": 18,
+    "rejected_after": 18,
+    "faces_found": 15
+   }
+  },
+  "top1_guess_for_people": {
+   "jupiter": 31,
+   "saturn": 15,
+   "earth": 11,
+   "mars": 7,
+   "eagle_nebula": 6,
+   "sun": 2,
+   "carina_nebula": 1,
+   "moon": 1,
+   "orion_nebula": 1,
+   "mercury": 1,
+   "uranus": 1
+  },
+  "accepted_before": [
+   {
+    "file": "people/person_6b527c52a8.jpg",
+    "top1": "saturn",
+    "prob": 0.5762,
+    "face": 0.4618
+   },
+   {
+    "file": "people/person_ed6b271fe6.jpg",
+    "top1": "jupiter",
+    "prob": 0.4974,
+    "face": 0.8972
+   },
+   {
+    "file": "people/person_503b0ebe9d.jpg",
+    "top1": "jupiter",
+    "prob": 0.7646,
+    "face": 0.9323
+   },
+   {
+    "file": "people/person_09418a8ac1.jpg",
+    "top1": "jupiter",
+    "prob": 0.717,
+    "face": 0.9157
+   },
+   {
+    "file": "people/person_6c92a6ab5d.jpg",
+    "top1": "eagle_nebula",
+    "prob": 0.5736,
+    "face": 0.8853
+   }
+  ],
+  "still_accepted_after": [
+   {
+    "file": "people/person_6b527c52a8.jpg",
+    "top1": "saturn",
+    "prob": 0.5762,
+    "face": 0.4618
+   }
+  ]
+ },
+ "raising_the_confidence_threshold_instead": [
+  {
+   "threshold": 0.46,
+   "val_correct_kept": "192 of 201",
+   "test_correct_kept": "170 of 176",
+   "people_accepted": "5 of 77"
+  },
+  {
+   "threshold": 0.5,
+   "val_correct_kept": "188 of 201",
+   "test_correct_kept": "163 of 176",
+   "people_accepted": "4 of 77"
+  },
+  {
+   "threshold": 0.55,
+   "val_correct_kept": "184 of 201",
+   "test_correct_kept": "160 of 176",
+   "people_accepted": "4 of 77"
+  },
+  {
+   "threshold": 0.6,
+   "val_correct_kept": "180 of 201",
+   "test_correct_kept": "156 of 176",
+   "people_accepted": "2 of 77"
+  },
+  {
+   "threshold": 0.65,
+   "val_correct_kept": "171 of 201",
+   "test_correct_kept": "153 of 176",
+   "people_accepted": "2 of 77"
+  },
+  {
+   "threshold": 0.7,
+   "val_correct_kept": "164 of 201",
+   "test_correct_kept": "143 of 176",
+   "people_accepted": "2 of 77"
+  },
+  {
+   "threshold": 0.75,
+   "val_correct_kept": "154 of 201",
+   "test_correct_kept": "136 of 176",
+   "people_accepted": "1 of 77"
+  },
+  {
+   "threshold": 0.8,
+   "val_correct_kept": "142 of 201",
+   "test_correct_kept": "118 of 176",
+   "people_accepted": "0 of 77"
+  },
+  {
+   "threshold": 0.85,
+   "val_correct_kept": "121 of 201",
+   "test_correct_kept": "108 of 176",
+   "people_accepted": "0 of 77"
+  },
+  {
+   "threshold": 0.9,
+   "val_correct_kept": "84 of 201",
+   "test_correct_kept": "66 of 176",
+   "people_accepted": "0 of 77"
+  }
+ ],
+ "face_scores": {
+  "test": [
+   {
+    "file": "carina_nebula/carina_nebula_66b5f56be7.jpg",
+    "face": 0.1853
+   },
+   {
+    "file": "carina_nebula/carina_nebula_d75ef20abf.jpg",
+    "face": 0.1507
+   },
+   {
+    "file": "carina_nebula/carina_nebula_t_2d40054b91.jpg",
+    "face": 0.0997
+   },
+   {
+    "file": "carina_nebula/carina_nebula_t_4dfbcdc493.jpg",
+    "face": 0.2478
+   },
+   {
+    "file": "carina_nebula/carina_nebula_t_53f05e325d.jpg",
+    "face": 0.2804
+   },
+   {
+    "file": "carina_nebula/carina_nebula_t_76e2585477.jpg",
+    "face": 0.31
+   },
+   {
+    "file": "carina_nebula/carina_nebula_t_9e3da680d9.jpg",
+    "face": 0.2422
+   },
+   {
+    "file": "carina_nebula/carina_nebula_t_9e4a8c3f7e.jpg",
+    "face": 0.1576
+   },
+   {
+    "file": "carina_nebula/carina_nebula_t_aa0a441cf5.jpg",
+    "face": 0.3585
+   },
+   {
+    "file": "carina_nebula/carina_nebula_t_fad41b3c53.jpg",
+    "face": 0.1894
+   },
+   {
+    "file": "crab_nebula/crab_nebula_044b167f6b.jpg",
+    "face": 0.1194
+   },
+   {
+    "file": "crab_nebula/crab_nebula_2fcaab1d31.jpg",
+    "face": 0.0264
+   },
+   {
+    "file": "crab_nebula/crab_nebula_5a77ada9c7.jpg",
+    "face": 0.274
+   },
+   {
+    "file": "crab_nebula/crab_nebula_89f1cb7cfe.jpg",
+    "face": 0.2059
+   },
+   {
+    "file": "crab_nebula/crab_nebula_924bb06046.jpg",
+    "face": 0.1014
+   },
+   {
+    "file": "crab_nebula/crab_nebula_a07cf70774.jpg",
+    "face": 0.1519
+   },
+   {
+    "file": "crab_nebula/crab_nebula_ae29b0b1d6.jpg",
+    "face": 0.1207
+   },
+   {
+    "file": "crab_nebula/crab_nebula_bc0bccf0d6.jpg",
+    "face": 0.0971
+   },
+   {
+    "file": "crab_nebula/crab_nebula_cf5261464c.jpg",
+    "face": 0.1485
+   },
+   {
+    "file": "crab_nebula/crab_nebula_d97b34c541.jpg",
+    "face": 0.0865
+   },
+   {
+    "file": "crab_nebula/crab_nebula_e05bf6814f.jpg",
+    "face": 0.1503
+   },
+   {
+    "file": "crab_nebula/crab_nebula_ea41ba87e3.jpg",
+    "face": 0.3988
+   },
+   {
+    "file": "crab_nebula/crab_nebula_t_20be7dabd4.jpg",
+    "face": 0.3683
+   },
+   {
+    "file": "crab_nebula/crab_nebula_t_3bfb893353.jpg",
+    "face": 0.1305
+   },
+   {
+    "file": "eagle_nebula/eagle_nebula_cdf8ce8620.jpg",
+    "face": 0.0495
+   },
+   {
+    "file": "eagle_nebula/eagle_nebula_d47193b72d.jpg",
+    "face": 0.2985
+   },
+   {
+    "file": "eagle_nebula/eagle_nebula_t_0bc5a45244.jpg",
+    "face": 0.4563
+   },
+   {
+    "file": "eagle_nebula/eagle_nebula_t_1e045be8f0.jpg",
+    "face": 0.3047
+   },
+   {
+    "file": "eagle_nebula/eagle_nebula_t_6041b308d4.jpg",
+    "face": 0.1801
+   },
+   {
+    "file": "eagle_nebula/eagle_nebula_t_b4dc6327bc.jpg",
+    "face": 0.5221
+   },
+   {
+    "file": "eagle_nebula/eagle_nebula_t_be6e71422f.jpg",
+    "face": 0.2592
+   },
+   {
+    "file": "eagle_nebula/eagle_nebula_t_d0a63a774b.jpg",
+    "face": 0.159
+   },
+   {
+    "file": "eagle_nebula/eagle_nebula_t_da3bed8389.jpg",
+    "face": 0.4482
+   },
+   {
+    "file": "earth/earth_1baf47df8d.jpg",
+    "face": 0.0849
+   },
+   {
+    "file": "earth/earth_6b210ad3ce.jpg",
+    "face": 0.3629
+   },
+   {
+    "file": "earth/earth_b5ccb431b2.jpg",
+    "face": 0.1487
+   },
+   {
+    "file": "earth/earth_b89c9202c1.jpg",
+    "face": 0.3891
+   },
+   {
+    "file": "earth/earth_bf0dea8d46.jpg",
+    "face": 0.1527
+   },
+   {
+    "file": "earth/earth_ca1e4d4e7a.jpg",
+    "face": 0.651
+   },
+   {
+    "file": "earth/earth_d49a654eee.jpg",
+    "face": 0.0792
+   },
+   {
+    "file": "earth/earth_fc56fcf783.jpg",
+    "face": 0.1407
+   },
+   {
+    "file": "earth/earth_t_046920c9d3.jpg",
+    "face": 0.2458
+   },
+   {
+    "file": "earth/earth_t_29ddf6cc95.jpg",
+    "face": 0.3599
+   },
+   {
+    "file": "earth/earth_t_769f8c55f9.jpg",
+    "face": 0.2999
+   },
+   {
+    "file": "earth/earth_t_92aa5a825e.jpg",
+    "face": 0.1111
+   },
+   {
+    "file": "earth/earth_t_d74180c37c.jpg",
+    "face": 0.4573
+   },
+   {
+    "file": "earth/earth_t_f1c4dafbd0.jpg",
+    "face": 0.2964
+   },
+   {
+    "file": "jupiter/jupiter_0c6b722440.jpg",
+    "face": 0.1151
+   },
+   {
+    "file": "jupiter/jupiter_2c69853818.jpg",
+    "face": 0.4093
+   },
+   {
+    "file": "jupiter/jupiter_3bd9b5fb45.jpg",
+    "face": 0.3453
+   },
+   {
+    "file": "jupiter/jupiter_422c00d3a8.jpg",
+    "face": 0.0585
+   },
+   {
+    "file": "jupiter/jupiter_452ea9b16b.jpg",
+    "face": 0.1865
+   },
+   {
+    "file": "jupiter/jupiter_48b3fbe229.jpg",
+    "face": 0.0851
+   },
+   {
+    "file": "jupiter/jupiter_5a6b8f371b.jpg",
+    "face": 0.0784
+   },
+   {
+    "file": "jupiter/jupiter_637fefa46d.jpg",
+    "face": 0.2817
+   },
+   {
+    "file": "jupiter/jupiter_66395a46f2.jpg",
+    "face": 0.1265
+   },
+   {
+    "file": "jupiter/jupiter_790308ad99.jpg",
+    "face": 0.0655
+   },
+   {
+    "file": "jupiter/jupiter_851d0c7390.jpg",
+    "face": 0.0715
+   },
+   {
+    "file": "jupiter/jupiter_9ee43afa01.jpg",
+    "face": 0.1288
+   },
+   {
+    "file": "jupiter/jupiter_a715737bef.jpg",
+    "face": 0.0554
+   },
+   {
+    "file": "jupiter/jupiter_ae0f794795.jpg",
+    "face": 0.0908
+   },
+   {
+    "file": "jupiter/jupiter_b3d6edc57e.jpg",
+    "face": 0.1299
+   },
+   {
+    "file": "jupiter/jupiter_c8f953adb3.jpg",
+    "face": 0.2112
+   },
+   {
+    "file": "jupiter/jupiter_e07541f950.jpg",
+    "face": 0.2118
+   },
+   {
+    "file": "jupiter/jupiter_t_1739126c79.jpg",
+    "face": 0.28
+   },
+   {
+    "file": "jupiter/jupiter_t_1ccf93914c.jpg",
+    "face": 0.4136
+   },
+   {
+    "file": "jupiter/jupiter_t_494edf0b37.jpg",
+    "face": 0.1284
+   },
+   {
+    "file": "jupiter/jupiter_t_8e75444df7.jpg",
+    "face": 0.0561
+   },
+   {
+    "file": "mars/mars_03078d5b83.jpg",
+    "face": 0.5715
+   },
+   {
+    "file": "mars/mars_46a676d9d9.jpg",
+    "face": 0.5863
+   },
+   {
+    "file": "mars/mars_a1cc7bcfe7.jpg",
+    "face": 0.5307
+   },
+   {
+    "file": "mars/mars_t_00549a5b9f.jpg",
+    "face": 0.2836
+   },
+   {
+    "file": "mars/mars_t_3e27a4f69d.jpg",
+    "face": 0.3045
+   },
+   {
+    "file": "mars/mars_t_418a541ff5.jpg",
+    "face": 0.3195
+   },
+   {
+    "file": "mars/mars_t_4ee819f2a3.jpg",
+    "face": 0.6586
+   },
+   {
+    "file": "mars/mars_t_804e11daad.jpg",
+    "face": 0.5538
+   },
+   {
+    "file": "mars/mars_t_8b53018f30.jpg",
+    "face": 0.3973
+   },
+   {
+    "file": "mars/mars_t_aa19282971.jpg",
+    "face": 0.3407
+   },
+   {
+    "file": "mars/mars_t_aa9b78456c.jpg",
+    "face": 0.3123
+   },
+   {
+    "file": "mars/mars_t_adf85e4068.jpg",
+    "face": 0.5056
+   },
+   {
+    "file": "mars/mars_t_cfe3874f52.jpg",
+    "face": 0.3444
+   },
+   {
+    "file": "mars/mars_t_d2e2e96bd8.jpg",
+    "face": 0.2847
+   },
+   {
+    "file": "mars/mars_t_d5935ec88e.jpg",
+    "face": 0.5623
+   },
+   {
+    "file": "mercury/mercury_517bd37c97.jpg",
+    "face": 0.0643
+   },
+   {
+    "file": "mercury/mercury_9d16ac354e.jpg",
+    "face": 0.3503
+   },
+   {
+    "file": "mercury/mercury_a3973d2b12.jpg",
+    "face": 0.1405
+   },
+   {
+    "file": "mercury/mercury_f95d46b4e1.jpg",
+    "face": 0.048
+   },
+   {
+    "file": "mercury/mercury_fbaab20ba8.jpg",
+    "face": 0.2923
+   },
+   {
+    "file": "mercury/mercury_t_24de2d83ef.jpg",
+    "face": 0.0484
+   },
+   {
+    "file": "mercury/mercury_t_533cce89c1.jpg",
+    "face": 0.0421
+   },
+   {
+    "file": "mercury/mercury_t_7c3132289d.jpg",
+    "face": 0.0903
+   },
+   {
+    "file": "mercury/mercury_t_851f0e758f.jpg",
+    "face": 0.1427
+   },
+   {
+    "file": "mercury/mercury_t_b715516557.jpg",
+    "face": 0.1455
+   },
+   {
+    "file": "mercury/mercury_t_f55937c285.jpg",
+    "face": 0.1257
+   },
+   {
+    "file": "moon/moon_03b601db86.jpg",
+    "face": 0.15
+   },
+   {
+    "file": "moon/moon_06fa100352.jpg",
+    "face": 0.0429
+   },
+   {
+    "file": "moon/moon_113a7be913.jpg",
+    "face": 0.2829
+   },
+   {
+    "file": "moon/moon_167987c914.jpg",
+    "face": 0.1402
+   },
+   {
+    "file": "moon/moon_1a06da1994.jpg",
+    "face": 0.1068
+   },
+   {
+    "file": "moon/moon_1a569c4c7d.jpg",
+    "face": 0.1644
+   },
+   {
+    "file": "moon/moon_332d4efe6b.jpg",
+    "face": 0.094
+   },
+   {
+    "file": "moon/moon_704ffe9ee6.jpg",
+    "face": 0.1451
+   },
+   {
+    "file": "moon/moon_8cc19b6e79.jpg",
+    "face": 0.2422
+   },
+   {
+    "file": "moon/moon_8e22f94245.jpg",
+    "face": 0.3112
+   },
+   {
+    "file": "moon/moon_c317049716.jpg",
+    "face": 0.327
+   },
+   {
+    "file": "moon/moon_da554bdaae.jpg",
+    "face": 0.3064
+   },
+   {
+    "file": "moon/moon_edc4f2bcd9.jpg",
+    "face": 0.4007
+   },
+   {
+    "file": "neptune/neptune_07c1847197.jpg",
+    "face": 0.0769
+   },
+   {
+    "file": "neptune/neptune_30bc137c86.jpg",
+    "face": 0.1261
+   },
+   {
+    "file": "neptune/neptune_3ada5bc331.jpg",
+    "face": 0.1489
+   },
+   {
+    "file": "neptune/neptune_4f4246129d.jpg",
+    "face": 0.1309
+   },
+   {
+    "file": "neptune/neptune_526d0b7e78.jpg",
+    "face": 0.0638
+   },
+   {
+    "file": "neptune/neptune_6ad8605119.jpg",
+    "face": 0.0871
+   },
+   {
+    "file": "neptune/neptune_abd1ed0f8c.jpg",
+    "face": 0.156
+   },
+   {
+    "file": "neptune/neptune_adb9c65c0b.jpg",
+    "face": 0.2273
+   },
+   {
+    "file": "neptune/neptune_ee8b3eb694.jpg",
+    "face": 0.073
+   },
+   {
+    "file": "neptune/neptune_f3ecb56b15.jpg",
+    "face": 0.299
+   },
+   {
+    "file": "neptune/neptune_t_088f0108d2.jpg",
+    "face": 0.135
+   },
+   {
+    "file": "neptune/neptune_t_428ffd370f.jpg",
+    "face": 0.1321
+   },
+   {
+    "file": "orion_nebula/orion_nebula_00762fc3fc.jpg",
+    "face": 0.3101
+   },
+   {
+    "file": "orion_nebula/orion_nebula_22e6f22aae.jpg",
+    "face": 0.4457
+   },
+   {
+    "file": "orion_nebula/orion_nebula_4b7b9db9a0.jpg",
+    "face": 0.2252
+   },
+   {
+    "file": "orion_nebula/orion_nebula_67a1d3941a.jpg",
+    "face": 0.1241
+   },
+   {
+    "file": "orion_nebula/orion_nebula_8021f1e852.jpg",
+    "face": 0.1755
+   },
+   {
+    "file": "orion_nebula/orion_nebula_8870ac9f5d.jpg",
+    "face": 0.502
+   },
+   {
+    "file": "orion_nebula/orion_nebula_ad9a6f0a27.jpg",
+    "face": 0.1967
+   },
+   {
+    "file": "orion_nebula/orion_nebula_b4fdffcd2c.jpg",
+    "face": 0.1966
+   },
+   {
+    "file": "orion_nebula/orion_nebula_cccf9fdde7.jpg",
+    "face": 0.0629
+   },
+   {
+    "file": "orion_nebula/orion_nebula_d54318151f.jpg",
+    "face": 0.4575
+   },
+   {
+    "file": "orion_nebula/orion_nebula_d8222cad32.jpg",
+    "face": 0.1338
+   },
+   {
+    "file": "orion_nebula/orion_nebula_e4e761d5f7.jpg",
+    "face": 0.1363
+   },
+   {
+    "file": "orion_nebula/orion_nebula_eb34318247.jpg",
+    "face": 0.2721
+   },
+   {
+    "file": "orion_nebula/orion_nebula_t_13125ebfbd.jpg",
+    "face": 0.1928
+   },
+   {
+    "file": "orion_nebula/orion_nebula_t_5ef8b89bf1.jpg",
+    "face": 0.2396
+   },
+   {
+    "file": "saturn/saturn_051339d3fd.jpg",
+    "face": 0.0994
+   },
+   {
+    "file": "saturn/saturn_1af3f13153.jpg",
+    "face": 0.0783
+   },
+   {
+    "file": "saturn/saturn_20da724669.jpg",
+    "face": 0.0894
+   },
+   {
+    "file": "saturn/saturn_345b4e8110.jpg",
+    "face": 0.0706
+   },
+   {
+    "file": "saturn/saturn_3a831ccd64.jpg",
+    "face": 0.1052
+   },
+   {
+    "file": "saturn/saturn_721bf93412.jpg",
+    "face": 0.1226
+   },
+   {
+    "file": "saturn/saturn_78fe859c0a.jpg",
+    "face": 0.1058
+   },
+   {
+    "file": "saturn/saturn_9a425ea2f4.jpg",
+    "face": 0.0759
+   },
+   {
+    "file": "saturn/saturn_dee5acfa1d.jpg",
+    "face": 0.1026
+   },
+   {
+    "file": "saturn/saturn_e2f50d4230.jpg",
+    "face": 0.3152
+   },
+   {
+    "file": "saturn/saturn_t_472ea636de.jpg",
+    "face": 0.0954
+   },
+   {
+    "file": "saturn/saturn_t_4c7123771b.jpg",
+    "face": 0.1464
+   },
+   {
+    "file": "saturn/saturn_t_5c4411687b.jpg",
+    "face": 0.2999
+   },
+   {
+    "file": "saturn/saturn_t_71a6e3cb68.jpg",
+    "face": 0.1445
+   },
+   {
+    "file": "saturn/saturn_t_8e327d8756.jpg",
+    "face": 0.0984
+   },
+   {
+    "file": "saturn/saturn_t_9ab0a8c4b8.jpg",
+    "face": 0.1057
+   },
+   {
+    "file": "saturn/saturn_t_bff0f4ba6c.jpg",
+    "face": 0.1228
+   },
+   {
+    "file": "saturn/saturn_t_c12a78dcd5.jpg",
+    "face": 0.1808
+   },
+   {
+    "file": "saturn/saturn_t_cecfb04028.jpg",
+    "face": 0.131
+   },
+   {
+    "file": "saturn/saturn_t_d333b88074.jpg",
+    "face": 0.0894
+   },
+   {
+    "file": "saturn/saturn_t_fe09a35d4c.jpg",
+    "face": 0.139
+   },
+   {
+    "file": "sun/sun_03131c815b.jpg",
+    "face": 0.1251
+   },
+   {
+    "file": "sun/sun_0b09b488e5.jpg",
+    "face": 0.336
+   },
+   {
+    "file": "sun/sun_102044a216.jpg",
+    "face": 0.1688
+   },
+   {
+    "file": "sun/sun_1ba624f1a4.jpg",
+    "face": 0.2214
+   },
+   {
+    "file": "sun/sun_2bbb4415c9.jpg",
+    "face": 0.0794
+   },
+   {
+    "file": "sun/sun_31f3b7746d.jpg",
+    "face": 0.1522
+   },
+   {
+    "file": "sun/sun_39ddf69f14.jpg",
+    "face": 0.3633
+   },
+   {
+    "file": "sun/sun_3b80f96079.jpg",
+    "face": 0.1392
+   },
+   {
+    "file": "sun/sun_4aa80d27fa.jpg",
+    "face": 0.182
+   },
+   {
+    "file": "sun/sun_5578a3fcb1.jpg",
+    "face": 0.1706
+   },
+   {
+    "file": "sun/sun_72901cf63f.jpg",
+    "face": 0.1295
+   },
+   {
+    "file": "sun/sun_b6f9fa2ddb.jpg",
+    "face": 0.0499
+   },
+   {
+    "file": "sun/sun_dbfa9435f8.jpg",
+    "face": 0.1253
+   },
+   {
+    "file": "uranus/uranus_0743543d7b.jpg",
+    "face": 0.1487
+   },
+   {
+    "file": "uranus/uranus_11b3509fba.jpg",
+    "face": 0.1203
+   },
+   {
+    "file": "uranus/uranus_3757a97cd6.jpg",
+    "face": 0.0773
+   },
+   {
+    "file": "uranus/uranus_3d43a032c2.jpg",
+    "face": 0.1106
+   },
+   {
+    "file": "uranus/uranus_5a4a1c35ce.jpg",
+    "face": 0.2593
+   },
+   {
+    "file": "uranus/uranus_7197212f0c.jpg",
+    "face": 0.156
+   },
+   {
+    "file": "uranus/uranus_a1101da5d2.jpg",
+    "face": 0.2179
+   },
+   {
+    "file": "uranus/uranus_b1312e76b0.jpg",
+    "face": 0.1621
+   },
+   {
+    "file": "uranus/uranus_c268d6e679.jpg",
+    "face": 0.2247
+   },
+   {
+    "file": "uranus/uranus_t_904f48ab2b.jpg",
+    "face": 0.1606
+   },
+   {
+    "file": "venus/venus_1875b65789.jpg",
+    "face": 0.2796
+   },
+   {
+    "file": "venus/venus_197a743f2e.jpg",
+    "face": 0.2807
+   },
+   {
+    "file": "venus/venus_1d1d38f75e.jpg",
+    "face": 0.2422
+   },
+   {
+    "file": "venus/venus_6e6370fd80.jpg",
+    "face": 0.089
+   },
+   {
+    "file": "venus/venus_8d65d63d6d.jpg",
+    "face": 0.2009
+   },
+   {
+    "file": "venus/venus_9970a6a437.jpg",
+    "face": 0.2912
+   },
+   {
+    "file": "venus/venus_9cbd2ba204.jpg",
+    "face": 0.192
+   },
+   {
+    "file": "venus/venus_b3af64f8f9.jpg",
+    "face": 0.0702
+   },
+   {
+    "file": "venus/venus_be0e5fa3d4.jpg",
+    "face": 0.1089
+   },
+   {
+    "file": "venus/venus_cd2e6d0303.jpg",
+    "face": 0.1259
+   },
+   {
+    "file": "venus/venus_cddc5458e4.jpg",
+    "face": 0.118
+   }
+  ],
+  "people": [
+   {
+    "file": "people/person_9d67a0d702.jpg",
+    "face": 0.9195,
+    "top1": "earth",
+    "prob": 0.3536
+   },
+   {
+    "file": "people/person_fe0e7aa2d4.jpg",
+    "face": 0.9457,
+    "top1": "jupiter",
+    "prob": 0.2196
+   },
+   {
+    "file": "people/person_aad815b3d0.jpg",
+    "face": 0.9152,
+    "top1": "jupiter",
+    "prob": 0.2934
+   },
+   {
+    "file": "people/person_d1df348b4f.jpg",
+    "face": 0.7566,
+    "top1": "eagle_nebula",
+    "prob": 0.422
+   },
+   {
+    "file": "people/person_845a34dc92.jpg",
+    "face": 0.8824,
+    "top1": "mars",
+    "prob": 0.2634
+   },
+   {
+    "file": "people/person_8436a0d01b.jpg",
+    "face": 0.8349,
+    "top1": "earth",
+    "prob": 0.2057
+   },
+   {
+    "file": "people/person_b282834837.jpg",
+    "face": 0.9283,
+    "top1": "mars",
+    "prob": 0.2138
+   },
+   {
+    "file": "people/person_8a953b9682.jpg",
+    "face": 0.9278,
+    "top1": "jupiter",
+    "prob": 0.356
+   },
+   {
+    "file": "people/person_25c7dd1476.jpg",
+    "face": 0.9371,
+    "top1": "jupiter",
+    "prob": 0.3412
+   },
+   {
+    "file": "people/person_63ae80f479.jpg",
+    "face": 0.9333,
+    "top1": "jupiter",
+    "prob": 0.4225
+   },
+   {
+    "file": "people/person_6b527c52a8.jpg",
+    "face": 0.4618,
+    "top1": "saturn",
+    "prob": 0.5762
+   },
+   {
+    "file": "people/person_43706df84f.jpg",
+    "face": 0.9353,
+    "top1": "jupiter",
+    "prob": 0.3943
+   },
+   {
+    "file": "people/person_b1d887913f.jpg",
+    "face": 0.8633,
+    "top1": "mars",
+    "prob": 0.2927
+   },
+   {
+    "file": "people/person_23a25c272a.jpg",
+    "face": 0.1604,
+    "top1": "jupiter",
+    "prob": 0.2172
+   },
+   {
+    "file": "people/person_856c4a18f7.jpg",
+    "face": 0.9335,
+    "top1": "saturn",
+    "prob": 0.197
+   },
+   {
+    "file": "people/person_3e1ce69f9d.jpg",
+    "face": 0.9119,
+    "top1": "saturn",
+    "prob": 0.3321
+   },
+   {
+    "file": "people/person_41a1686a53.jpg",
+    "face": 0.9358,
+    "top1": "jupiter",
+    "prob": 0.4334
+   },
+   {
+    "file": "people/person_2bce0ed944.jpg",
+    "face": 0.8296,
+    "top1": "earth",
+    "prob": 0.3524
+   },
+   {
+    "file": "people/person_254b7ce167.jpg",
+    "face": 0.3037,
+    "top1": "saturn",
+    "prob": 0.326
+   },
+   {
+    "file": "people/person_ed6b271fe6.jpg",
+    "face": 0.8972,
+    "top1": "jupiter",
+    "prob": 0.4974
+   },
+   {
+    "file": "people/person_10ea32beb3.jpg",
+    "face": 0.7363,
+    "top1": "saturn",
+    "prob": 0.39
+   },
+   {
+    "file": "people/person_ac3409c81c.jpg",
+    "face": 0.9176,
+    "top1": "earth",
+    "prob": 0.2577
+   },
+   {
+    "file": "people/person_4de4c313c8.jpg",
+    "face": 0.2439,
+    "top1": "carina_nebula",
+    "prob": 0.202
+   },
+   {
+    "file": "people/person_503b0ebe9d.jpg",
+    "face": 0.9323,
+    "top1": "jupiter",
+    "prob": 0.7646
+   },
+   {
+    "file": "people/person_e73cf96129.jpg",
+    "face": 0.1007,
+    "top1": "saturn",
+    "prob": 0.1605
+   },
+   {
+    "file": "people/person_d0309f874a.jpg",
+    "face": 0.8761,
+    "top1": "saturn",
+    "prob": 0.3869
+   },
+   {
+    "file": "people/person_6a99db8ac5.jpg",
+    "face": 0.722,
+    "top1": "moon",
+    "prob": 0.1406
+   },
+   {
+    "file": "people/person_68637f97a6.jpg",
+    "face": 0.2312,
+    "top1": "saturn",
+    "prob": 0.1491
+   },
+   {
+    "file": "people/person_238b8c5069.jpg",
+    "face": 0.8184,
+    "top1": "mars",
+    "prob": 0.2076
+   },
+   {
+    "file": "people/person_09692726bb.jpg",
+    "face": 0.9086,
+    "top1": "jupiter",
+    "prob": 0.4221
+   },
+   {
+    "file": "people/person_50fab7d98f.jpg",
+    "face": 0.9418,
+    "top1": "jupiter",
+    "prob": 0.1887
+   },
+   {
+    "file": "people/person_0867331c37.jpg",
+    "face": 0.9413,
+    "top1": "mars",
+    "prob": 0.2556
+   },
+   {
+    "file": "people/person_2ee2c60da0.jpg",
+    "face": 0.9429,
+    "top1": "jupiter",
+    "prob": 0.4085
+   },
+   {
+    "file": "people/person_744298fe41.jpg",
+    "face": 0.9317,
+    "top1": "mars",
+    "prob": 0.1425
+   },
+   {
+    "file": "people/person_fb4763b96b.jpg",
+    "face": 0.9097,
+    "top1": "saturn",
+    "prob": 0.1763
+   },
+   {
+    "file": "people/person_0e3696cce8.jpg",
+    "face": 0.9133,
+    "top1": "jupiter",
+    "prob": 0.143
+   },
+   {
+    "file": "people/person_f78ed64ae1.jpg",
+    "face": 0.919,
+    "top1": "eagle_nebula",
+    "prob": 0.1644
+   },
+   {
+    "file": "people/person_d407aefd46.jpg",
+    "face": 0.8914,
+    "top1": "saturn",
+    "prob": 0.2028
+   },
+   {
+    "file": "people/person_b26228a3e6.jpg",
+    "face": 0.5363,
+    "top1": "orion_nebula",
+    "prob": 0.2366
+   },
+   {
+    "file": "people/person_b526c32a72.jpg",
+    "face": 0.9408,
+    "top1": "jupiter",
+    "prob": 0.3319
+   },
+   {
+    "file": "people/person_ffef1b9962.jpg",
+    "face": 0.9288,
+    "top1": "earth",
+    "prob": 0.2444
+   },
+   {
+    "file": "people/person_6576c3c3a7.jpg",
+    "face": 0.91,
+    "top1": "mercury",
+    "prob": 0.1858
+   },
+   {
+    "file": "people/person_45255c7c2d.jpg",
+    "face": 0.9182,
+    "top1": "earth",
+    "prob": 0.2522
+   },
+   {
+    "file": "people/person_9ecc9244d4.jpg",
+    "face": 0.9089,
+    "top1": "jupiter",
+    "prob": 0.1765
+   },
+   {
+    "file": "people/person_5df90607b5.jpg",
+    "face": 0.9333,
+    "top1": "jupiter",
+    "prob": 0.3702
+   },
+   {
+    "file": "people/person_bb7a1a15e7.jpg",
+    "face": 0.8879,
+    "top1": "uranus",
+    "prob": 0.1959
+   },
+   {
+    "file": "people/person_cc616d277a.jpg",
+    "face": 0.9375,
+    "top1": "jupiter",
+    "prob": 0.3113
+   },
+   {
+    "file": "people/person_72c55731d3.jpg",
+    "face": 0.9145,
+    "top1": "jupiter",
+    "prob": 0.3248
+   },
+   {
+    "file": "people/person_09418a8ac1.jpg",
+    "face": 0.9157,
+    "top1": "jupiter",
+    "prob": 0.717
+   },
+   {
+    "file": "people/person_6c92a6ab5d.jpg",
+    "face": 0.8853,
+    "top1": "eagle_nebula",
+    "prob": 0.5736
+   },
+   {
+    "file": "people/person_922c6df7ab.jpg",
+    "face": 0.8983,
+    "top1": "saturn",
+    "prob": 0.1655
+   },
+   {
+    "file": "people/person_d2fed1058c.jpg",
+    "face": 0.7242,
+    "top1": "jupiter",
+    "prob": 0.2201
+   },
+   {
+    "file": "people/person_9bd8f2fba6.jpg",
+    "face": 0.9305,
+    "top1": "jupiter",
+    "prob": 0.2991
+   },
+   {
+    "file": "people/person_b60ed05447.jpg",
+    "face": 0.935,
+    "top1": "jupiter",
+    "prob": 0.2053
+   },
+   {
+    "file": "people/person_506c036a5c.jpg",
+    "face": 0.9524,
+    "top1": "saturn",
+    "prob": 0.1661
+   },
+   {
+    "file": "people/person_fcbd282541.jpg",
+    "face": 0.9332,
+    "top1": "jupiter",
+    "prob": 0.1459
+   },
+   {
+    "file": "people/person_1ad1d425c6.jpg",
+    "face": 0.9361,
+    "top1": "mars",
+    "prob": 0.1423
+   },
+   {
+    "file": "people/person_e5c3ea5fb0.jpg",
+    "face": 0.9012,
+    "top1": "earth",
+    "prob": 0.2192
+   },
+   {
+    "file": "people/person_40ad8c5fbd.jpg",
+    "face": 0.8045,
+    "top1": "eagle_nebula",
+    "prob": 0.1969
+   },
+   {
+    "file": "people/person_dbfaa95f1c.jpg",
+    "face": 0.9251,
+    "top1": "saturn",
+    "prob": 0.2504
+   },
+   {
+    "file": "people/person_ba9aaf4b4d.jpg",
+    "face": 0.8544,
+    "top1": "jupiter",
+    "prob": 0.2054
+   },
+   {
+    "file": "people/person_297e796347.jpg",
+    "face": 0.9234,
+    "top1": "sun",
+    "prob": 0.1692
+   },
+   {
+    "file": "people/person_c9e4e5e587.jpg",
+    "face": 0.9301,
+    "top1": "earth",
+    "prob": 0.1534
+   },
+   {
+    "file": "people/person_ccdfcf8023.jpg",
+    "face": 0.7799,
+    "top1": "saturn",
+    "prob": 0.2723
+   },
+   {
+    "file": "people/person_cfb3394aa6.jpg",
+    "face": 0.9133,
+    "top1": "jupiter",
+    "prob": 0.1702
+   },
+   {
+    "file": "people/person_31eb6fc278.jpg",
+    "face": 0.9011,
+    "top1": "earth",
+    "prob": 0.1623
+   },
+   {
+    "file": "people/person_4352238528.jpg",
+    "face": 0.9479,
+    "top1": "jupiter",
+    "prob": 0.3778
+   },
+   {
+    "file": "people/person_b64ef3e847.jpg",
+    "face": 0.944,
+    "top1": "earth",
+    "prob": 0.203
+   },
+   {
+    "file": "people/person_9ace21321d.jpg",
+    "face": 0.9118,
+    "top1": "eagle_nebula",
+    "prob": 0.2988
+   },
+   {
+    "file": "people/person_902cc79548.jpg",
+    "face": 0.8943,
+    "top1": "jupiter",
+    "prob": 0.1928
+   },
+   {
+    "file": "people/person_77b17bd237.jpg",
+    "face": 0.8646,
+    "top1": "eagle_nebula",
+    "prob": 0.1779
+   },
+   {
+    "file": "people/person_b7cd6fcbf7.jpg",
+    "face": 0.9412,
+    "top1": "sun",
+    "prob": 0.2299
+   },
+   {
+    "file": "people/person_b7adeb0aac.jpg",
+    "face": 0.9415,
+    "top1": "jupiter",
+    "prob": 0.1257
+   },
+   {
+    "file": "people/person_e59a8f9cf0.jpg",
+    "face": 0.8873,
+    "top1": "saturn",
+    "prob": 0.2443
+   },
+   {
+    "file": "people/person_74ed6458ad.jpg",
+    "face": 0.6163,
+    "top1": "jupiter",
+    "prob": 0.2367
+   },
+   {
+    "file": "people/person_4fbc809222.jpg",
+    "face": 0.8317,
+    "top1": "earth",
+    "prob": 0.2921
+   },
+   {
+    "file": "people/person_dcf96b032f.jpg",
+    "face": 0.911,
+    "top1": "jupiter",
+    "prob": 0.1937
+   }
+  ]
+ }
+}

@@ -72,7 +72,8 @@ def call(method: str, path: str, token: str, body: bytes | None = None, headers:
 
 
 FUNCTION_FILES = ["api/chat.mjs", "api/_chat_data.json"]
-BROWSER_MODELS = ["models/classifier.onnx", "models/minilm/model.onnx", "models/aliases.bin", "models/chunks.bin"]
+BROWSER_MODELS = ["models/classifier.onnx", "models/faces.onnx", "models/minilm/model.onnx", "models/aliases.bin",
+                  "models/chunks.bin"]
 
 
 def set_secret_env(token: str) -> None:

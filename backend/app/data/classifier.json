@@ -30,5 +30,8 @@
     0.225
   ],
   "threshold": 0.46,
-  "threshold_source": "ml/results/metrics.json (chosen on the validation set)"
+  "threshold_source": "ml/results/metrics.json (chosen on the validation set)",
+  "face_model": "face_detection_yunet_2023mar.onnx",
+  "face_threshold": 0.85,
+  "face_threshold_source": "ml/results/face_check.json (chosen on training and validation space photos)"
 }

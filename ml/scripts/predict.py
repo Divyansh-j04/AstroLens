@@ -20,10 +20,13 @@ def main() -> None:
         sys.exit(__doc__)
     names = {o["id"]: o["name"] for o in json.loads((ROOT / "backend/app/data/objects.json").read_text(encoding="utf-8"))}
     clf = Classifier()
-    top = clf.predict(Image.open(sys.argv[1]))
+    image = Image.open(sys.argv[1])
+    top = clf.predict(image)
     for rank, (cls, p) in enumerate(top, 1):
         print(f"{rank}. {names[cls]:<24} {p:6.1%}")
-    if clf.is_unknown(top):
+    if clf.has_face(image):
+        print("-> Not a space object: the photo shows a person's face")
+    elif clf.is_unknown(top):
         print(f"-> Not one of my known objects (best guess below the {clf.threshold:.0%} threshold)")
     else:
         print(f"-> {names[top[0][0]]}")

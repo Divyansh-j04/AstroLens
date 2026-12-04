@@ -16,7 +16,7 @@ export const useStore = create((set, get) => ({
   isFlying: false, // true while the camera animation runs; mouse controls are locked
   panelOpen: false, // glass panel shown or collapsed
   panelView: 'card', // 'card', 'chat', 'guesses' (top-3 list) or 'unknown' (not one of the known objects)
-  prediction: null, // last /classify answer: { top3, is_unknown, threshold, known_classes, gradcam_png_base64, latency_ms }
+  prediction: null, // last /classify answer: { top3, is_unknown, face_detected, threshold, known_classes, gradcam_png_base64, latency_ms }
   flyRequest: 0, // counts fly requests, so "Home" or the same object can be asked for twice
   upload: { status: 'idle', error: null, previewUrl: null, slow: false }, // status: idle | loading | done | error
   chats: {}, // one conversation per object id (or '_general'): [{ role, content, citations?, refused?, error? }]

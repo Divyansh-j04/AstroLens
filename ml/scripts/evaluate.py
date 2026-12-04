@@ -215,6 +215,9 @@ def main() -> None:
     fig.tight_layout()
     fig.savefig(RESULTS / "confusion_matrix.png", dpi=130)
 
+    # The face check's settings are written by ml/scripts/eval_faces.py; keep them.
+    previous = json.loads(CLASSIFIER_JSON.read_text(encoding="utf-8")) if CLASSIFIER_JSON.exists() else {}
+    face_settings = {k: v for k, v in previous.items() if k.startswith("face_")}
     CLASSIFIER_JSON.write_text(json.dumps({
         "model": "EfficientNet-B0",
         "weights_file": f"{MAIN_RUN}.pt",
@@ -225,6 +228,7 @@ def main() -> None:
         "std": STD,
         "threshold": threshold,
         "threshold_source": "ml/results/metrics.json (chosen on the validation set)",
+        **face_settings,
     }, indent=2) + "\n", encoding="utf-8")
 
     print(f"threshold {threshold}; unknown rejected {metrics['unknown_test']['rejected']}/{len(unknown_items)}")

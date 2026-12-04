@@ -7,6 +7,9 @@
  *               ml/results/classifier_reference.json: same top-1, accuracy, the "unknown" decision,
  *               probability differences, and times. Three heatmaps are saved for a look by eye.
  *
+ *   faces:      the test photos and the photos of people (ml/data/raw/people) through the same
+ *               classifyInBrowser, with the face check: same face decision as Python
+ *               (ml/results/face_check.json), score differences, and people rejected.
  *   navigate:   the 47 command phrases (ml/data/eval/commands.json) through src/browser/navigator.js
  *               (MiniLM 8-bit + spelling + the server's rules). Compared with the same rules run in
  *               Python on the same 8-bit model (ml/results/navigate_reference.json): same decision per
@@ -91,6 +94,48 @@ async function checkClassifier(page) {
     photo_to_answer_ms_median: +median(rows.map((r) => r.browser.total_ms)).toFixed(1),
     heatmap_examples: `ml/results/browser_screens/heatmap_*.png (${HEATMAP_EXAMPLES})`,
     browser: 'Microsoft Edge (headless), onnxruntime-web wasm, 1 thread',
+  }
+}
+
+/** Face check: the test photos and the photos of people through classifyInBrowser, compared with
+ *  Python's face scores and decisions (ml/results/face_check.json, from ml/scripts/eval_faces.py). */
+async function checkFaces(page) {
+  const ref = JSON.parse(await fs.readFile(path.join(RESULTS, 'face_check.json'), 'utf8'))
+  const classifier = JSON.parse(await fs.readFile(path.join(ROOT, 'backend', 'app', 'data', 'classifier.json'), 'utf8'))
+  const RAW = path.join(ROOT, 'ml', 'data', 'raw')
+  await page.route('**/facephoto/**', async (route) => {
+    const rel = decodeURIComponent(new URL(route.request().url()).pathname.replace('/facephoto/', ''))
+    const file = rel.startsWith('people/') ? path.join(RAW, rel) : path.join(IMAGES, rel)
+    await route.fulfill({ status: 200, contentType: 'image/jpeg', body: await fs.readFile(file) })
+  })
+  await page.evaluate(async () => {
+    window.__clf = await import('/src/browser/classifier.js')
+  })
+  const rows = []
+  for (const [set, items] of Object.entries(ref.face_scores)) {
+    for (const item of items) {
+      const b = await page.evaluate(async (file) => {
+        const blob = await (await fetch(`/facephoto/${file}`)).blob()
+        const out = await window.__clf.classifyInBrowser(new File([blob], file.split('/')[1], { type: 'image/jpeg' }))
+        return { face: out.face_score, face_detected: out.face_detected, unknown: out.is_unknown }
+      }, item.file)
+      rows.push({ set, ...item, browser: b })
+    }
+  }
+  const t = classifier.face_threshold
+  const people = rows.filter((r) => r.set === 'people')
+  const diffs = rows.map((r) => Math.abs(r.face - r.browser.face))
+  return {
+    face_threshold: t,
+    photos: rows.length,
+    same_face_decision_as_python: `${rows.filter((r) => (r.face >= t) === r.browser.face_detected).length} of ${rows.length}`,
+    face_score_difference_median: +median(diffs).toFixed(4),
+    face_score_difference_max: +Math.max(...diffs).toFixed(4),
+    test_photos_rejected_for_a_face: rows.filter((r) => r.set === 'test' && r.browser.face_detected).length,
+    people_rejected_python: `${people.filter((r) => r.prob < classifier.threshold || r.face >= t).length} of ${people.length}`,
+    people_rejected_browser: `${people.filter((r) => r.browser.unknown).length} of ${people.length}`,
+    differences: rows.filter((r) => (r.face >= t) !== r.browser.face_detected)
+      .map((r) => ({ file: r.file, python: r.face, browser: r.browser.face })),
   }
 }
 
@@ -185,8 +230,8 @@ async function checkChat(page) {
 
 async function main() {
   const parts = process.argv.slice(2)
-  if (!parts.length || parts.some((p) => !['classifier', 'navigate', 'search', 'chat'].includes(p))) {
-    console.error('usage: node scripts/check-browser.mjs [classifier] [navigate] [search] [chat]')
+  if (!parts.length || parts.some((p) => !['classifier', 'faces', 'navigate', 'search', 'chat'].includes(p))) {
+    console.error('usage: node scripts/check-browser.mjs [classifier] [faces] [navigate] [search] [chat]')
     process.exit(2)
   }
   delete process.env.VITE_API_URL // browser mode
@@ -203,6 +248,7 @@ async function main() {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
     await page.goto(`http://localhost:${PAGE_PORT}/?app`)
     if (parts.includes('classifier')) results.classifier = { ...(await checkClassifier(page)), console_errors: errors.length }
+    if (parts.includes('faces')) results.faces = { ...(await checkFaces(page)), console_errors: errors.length }
     if (parts.includes('navigate')) results.navigate = { ...(await checkNavigate(page)), console_errors: errors.length }
     if (parts.includes('search')) results.search = { ...(await checkSearch(page)), console_errors: errors.length }
     if (parts.includes('chat')) results.chat = { ...(await checkChat(page)), console_errors: errors.length }

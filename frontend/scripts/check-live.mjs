@@ -1,7 +1,9 @@
 /**
  * Live check of the deployed browser version: drives the public page in Microsoft Edge (playwright-core).
  *   1. A Saturn test photo -> classified in the browser, flies to Saturn, Saturn's card.
- *   2. A cat photo -> the unknown message.
+ *   2. A portrait the classifier alone takes for a planet (ml/results/face_check.json) -> the face message.
+ *      Its screenshot (live_screens/person.jpg) shows a real person, so it is kept out of git.
+ *   2b. A cat photo -> the unknown message.
  *   3. Typed command "take me to the red planet" -> flies to Mars.
  *   4. Chat: the first suggested question for Mars -> an answer with numbered sources (Vercel function + Groq).
  *   5. Chat: an off-topic question -> refused.
@@ -31,7 +33,10 @@ async function pickPhotos() {
   const saturn = rows.find((r) => r.class === 'saturn' && r.split === 'test' && r.view === 'whole')
   const manifest = await fs.readFile(path.join(ROOT, 'ml', 'data', 'manifest.csv'), 'utf8')
   const cat = manifest.match(/^(unknown_[0-9a-f]+\.jpg),Featured pictures of cats,/m)
-  return { saturn: path.join(RAW, 'images', 'saturn', saturn.file), cat: path.join(RAW, 'unknown', cat[1]) }
+  const faces = JSON.parse(await fs.readFile(path.join(RESULTS, 'face_check.json'), 'utf8'))
+  const person = faces.people.accepted_before.find((p) => p.face >= faces.face_threshold)
+  return { saturn: path.join(RAW, 'images', 'saturn', saturn.file), cat: path.join(RAW, 'unknown', cat[1]),
+    person: path.join(RAW, person.file), personAsClassifierAlone: `${person.top1} ${person.prob}` }
 }
 
 async function readKey() {
@@ -84,7 +89,17 @@ async function main() {
     result.photo_saturn.pass = result.photo_saturn.card === 'Saturn'
     await page.screenshot({ path: path.join(SHOTS, 'saturn.jpg'), type: 'jpeg', quality: 75 })
 
-    // 2. Cat photo
+    // 2. Portrait (before the cat, so later screenshots show the cat's thumbnail, not a person's face)
+    const t2b = Date.now()
+    await page.setInputFiles('[data-testid=upload-input]', photos.person)
+    const faceShown = await page.waitForSelector('[data-testid=face-message]', { state: 'visible', timeout: 60000 }).then(() => true, () => false)
+    result.photo_person = { classifier_alone_said: photos.personAsClassifierAlone, face_message_shown: faceShown,
+      stayed_unknown: await page.locator('[data-testid=unknown-card]').isVisible(), ms: Date.now() - t2b }
+    result.photo_person.pass = faceShown && result.photo_person.stayed_unknown
+    await page.waitForTimeout(800)
+    await page.screenshot({ path: path.join(SHOTS, 'person.jpg'), type: 'jpeg', quality: 75 })
+
+    // 2b. Cat photo
     const t2 = Date.now()
     await page.setInputFiles('[data-testid=upload-input]', photos.cat)
     const unknownShown = await page.waitForSelector('[data-testid=unknown-card]', { state: 'visible', timeout: 60000 }).then(() => true, () => false)
@@ -150,7 +165,7 @@ async function main() {
   }
   result.key_check.pass = scanned.length > 0 && result.key_check.responses_with_key.length === 0
   result.console_errors = consoleErrors.slice(0, 5)
-  const checks = ['photo_saturn', 'photo_cat', 'command', 'chat', 'chat_off_topic', 'key_check']
+  const checks = ['photo_saturn', 'photo_cat', 'photo_person', 'command', 'chat', 'chat_off_topic', 'key_check']
   result.passed = `${checks.filter((c) => result[c]?.pass).length}/${checks.length}`
 
   await fs.writeFile(path.join(RESULTS, 'live_check.json'), JSON.stringify(result, null, 2) + '\n')

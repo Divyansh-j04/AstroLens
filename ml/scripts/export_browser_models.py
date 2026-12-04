@@ -38,10 +38,16 @@ Part "search" (run after "embedder"):
   the app) and the 32 hand-written hard questions (is a gold paragraph in the top 5, no card), on the
   server's index and on the 8-bit one; ml/results/search_reference.json is written for the browser check.
 
+Part "faces":
+  Copies the YuNet face detector (backend/weights, from ml/scripts/fetch_face_model.py) to
+  frontend/public/models/faces.onnx; it is already ONNX. The Python face scores the browser is compared
+  with are in ml/results/face_check.json (ml/scripts/eval_faces.py).
+
 Usage (from the project root):
     python ml/scripts/export_browser_models.py --part classifier
     python ml/scripts/export_browser_models.py --part embedder
     python ml/scripts/export_browser_models.py --part search
+    python ml/scripts/export_browser_models.py --part faces
 """
 
 import argparse
@@ -347,9 +353,23 @@ def export_search() -> dict:
     }
 
 
+def export_faces() -> dict:
+    """Copy the YuNet face detector (ml/scripts/fetch_face_model.py) for the browser's face check."""
+    import shutil
+
+    from app.cv.faces import MODEL_FILE
+
+    if not MODEL_FILE.exists():
+        sys.exit("No face model: run python ml/scripts/fetch_face_model.py first.")
+    OUT.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(MODEL_FILE, OUT / "faces.onnx")
+    return {"model_file": "frontend/public/models/faces.onnx", "source": MODEL_FILE.name,
+            "size_kb": round(MODEL_FILE.stat().st_size / 1e3, 1)}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", choices=["classifier", "embedder", "search"], required=True)
+    ap.add_argument("--part", choices=["classifier", "embedder", "search", "faces"], required=True)
     args = ap.parse_args()
     RESULTS.mkdir(exist_ok=True)
     out_file = RESULTS / "browser_export_check.json"
@@ -360,6 +380,8 @@ def main() -> None:
         results["embedder"] = export_embedder()
     if args.part == "search":
         results["search"] = export_search()
+    if args.part == "faces":
+        results["faces"] = export_faces()
     out_file.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(json.dumps(results[args.part], indent=2))
 

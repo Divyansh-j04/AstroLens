@@ -43,5 +43,10 @@
     "chat_questions_top5_overlap_median": 4.0,
     "hard_questions_gold_in_top5_server": "19 of 32",
     "hard_questions_gold_in_top5_8bit": "19 of 32"
+  },
+  "faces": {
+    "model_file": "frontend/public/models/faces.onnx",
+    "source": "face_detection_yunet_2023mar.onnx",
+    "size_kb": 232.6
   }
 }

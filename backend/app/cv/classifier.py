@@ -14,6 +14,8 @@ from PIL import Image
 from torch import nn
 from torchvision import models, transforms
 
+from app.cv.faces import MODEL_FILE as FACE_MODEL_FILE
+from app.cv.faces import FaceDetector
 from app.cv.gradcam import forward_with_cam, overlay_png
 
 APP_DIR = Path(__file__).resolve().parents[1]
@@ -66,6 +68,9 @@ class Classifier:
         self.model.to(self.device).eval()
         self.transform = eval_transform()
         self.to_tensor = transforms.Compose([transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
+        # Face check (app/cv/faces.py): on when classifier.json has a face threshold and the model is installed.
+        self.face_threshold: float | None = self.config.get("face_threshold")
+        self.faces = FaceDetector() if self.face_threshold is not None and FACE_MODEL_FILE.exists() else None
 
     @torch.no_grad()
     def predict(self, image: Image.Image, k: int = 3) -> list[tuple[str, float]]:
@@ -88,3 +93,7 @@ class Classifier:
     def is_unknown(self, top: list[tuple[str, float]]) -> bool:
         """True when even the best guess is below the confidence threshold chosen on validation data."""
         return top[0][1] < self.threshold
+
+    def has_face(self, image: Image.Image) -> bool:
+        """True when the photo shows a human face (so it is not a space object). False if the check is off."""
+        return self.faces is not None and self.faces.score(image) >= self.face_threshold

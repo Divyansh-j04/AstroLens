@@ -19,7 +19,7 @@ flowchart LR
 
 The same models also run on a FastAPI server (`backend/`), which is what you get when you [run it locally](#run-it-locally). The browser version gives the same answers; see the results below.
 
-- **Recognising photos (Computer Vision):** EfficientNet-B0, fine-tuned by transfer learning. Below a confidence threshold it says "not one of my known objects" instead of guessing. Grad-CAM shows which part of the photo decided the answer.
+- **Recognising photos (Computer Vision):** EfficientNet-B0, fine-tuned by transfer learning. Below a confidence threshold it says "not one of my known objects" instead of guessing. A face detector (YuNet) also rejects photos of people: the classifier only knows its 14 objects, and to it a close-up face (a rounded, shaded shape with features stacked like cloud bands) looks most like Jupiter. Grad-CAM shows which part of the photo decided the answer.
 - **Answering questions (NLP, retrieval-augmented generation):** the question is turned into a MiniLM embedding (MiniLM fine-tuned on astronomy questions by contrastive learning), the 5 closest paragraphs are found, and the language model may answer only from them, citing [1], [2]. If they don't hold the answer, it says "I don't know from my sources."
 - **Typed commands (NLP):** text is compared with every object's name and nicknames by meaning (MiniLM) and by spelling, then the page flies there, asks "did you mean", or treats the text as a question.
 - **3D scene:** 8,834 real stars, the Solar System with 16 moons, and nebulae and clusters at their real sky positions. The normal view is compressed; the **True distances** switch puts everything at its real distance, and the zoom (wheel or + / −) travels from the moons out past the farthest cluster.
@@ -32,6 +32,8 @@ Every number comes from a file in [`ml/results/`](ml/results), written by the sc
 | --- | --- | --- |
 | Photo recognition, test set (189 photos, 14 objects) | 93.1% top-1, 98.4% top-3, macro F1 0.919 | `metrics.json` |
 | Out-of-scope photos rejected ("not one of my objects") | 40 of 66 (all 18 everyday photos) | `metrics.json` |
+| Photos of people (77, mostly close-up faces) wrongly accepted as space objects: confidence check only / with the face check | 5 / 1 | `face_check.json` |
+| Space test photos rejected by the face check | 0 of 189 | `face_check.json` |
 | Chat: answer among the top 5 retrieved paragraphs | 38 of 38 questions | `rag_eval_summary.json` |
 | Chat: questions the texts cannot answer, refused | 12 of 12 | `rag_eval_summary.json` |
 | Chat: answers containing the expected fact / citing a source | 36 of 38 / 38 of 38 | `rag_eval_summary.json` |
@@ -45,9 +47,10 @@ Every number comes from a file in [`ml/results/`](ml/results), written by the sc
 | Test photos with the same top guess and the same "unknown" decision as PyTorch | 189 of 189 | `browser_check.json` |
 | Typed commands: same decision as Python on the same model / sent to the right object | 47 of 47 / 42 of 47 | `browser_check.json` |
 | Chat search: same 5 paragraphs as Python (any order) | 70 of 70 | `browser_check.json` |
-| Time in the browser, median: photo to answer / typed command / chat search | 249 ms / 9.9 ms / 17.9 ms | `browser_check.json` |
-| Live site check: Saturn photo, cat photo, "the red planet", a chat answer with sources, an off-topic question refused | 5 of 5 | `live_check.json` |
-| Live site check: responses scanned for the Groq key / containing it | 61 / 0 | `live_check.json` |
+| Face check: same decision as Python (189 test photos + 77 photos of people) | 266 of 266 | `browser_check.json` |
+| Time in the browser, median: photo to answer (with the face check) / typed command / chat search | 242 ms / 9.9 ms / 17.9 ms | `browser_check.json` |
+| Live site check: Saturn photo, cat photo, a portrait the classifier alone took for Jupiter, "the red planet", a chat answer with sources, an off-topic question refused | 6 of 6 | `live_check.json` |
+| Live site check: responses scanned for the Groq key / containing it | 62 / 0 | `live_check.json` |
 
 Six of the 20 objects (Ring, Horsehead, Pleiades, Beehive, M13, Omega Centauri) had too few free-licence photos to train on; they are in the scene and the chat, but the classifier does not recognise them.
 
@@ -83,6 +86,9 @@ python ml\scripts\train.py --no-augment         # the app's model (1.4 min on an
 python ml\scripts\train.py                      # comparison run with augmentation
 python ml\scripts\evaluate.py                   # test-set results, threshold, unknown test
 python ml\scripts\predict.py photo.jpg          # top 3 for any photo
+python ml\scripts\fetch_face_model.py           # YuNet face detector (SHA-256 checked)
+python ml\scripts\collect_people.py             # photos of people, a test set for the face check
+python ml\scripts\eval_faces.py                 # face cut-off (from space photos) and its effect
 
 python ml\scripts\collect_texts.py              # chat texts (Wikipedia, NASA)
 python ml\scripts\make_pairs.py                 # training questions for the search model (Groq; resumes)
@@ -92,7 +98,7 @@ python ml\scripts\build_index.py --model fine-tuned   # MiniLM index
 python ml\scripts\eval_rag.py                   # chat and command evaluation
 ```
 
-Browser checks (from `frontend/`, using the installed Microsoft Edge): `node scripts/check-phase1.mjs`, `check-phase3.mjs`, `check-phase4.mjs`; for the browser version, `python ml\scripts\export_browser_models.py` (builds the browser models) then `node scripts/check-browser.mjs classifier navigate search`; and `node scripts/check-live.mjs` against the live page (uses 2 Groq requests).
+Browser checks (from `frontend/`, using the installed Microsoft Edge): `node scripts/check-phase1.mjs`, `check-phase3.mjs`, `check-phase4.mjs`; for the browser version, `python ml\scripts\export_browser_models.py` (builds the browser models) then `node scripts/check-browser.mjs classifier faces navigate search`; and `node scripts/check-live.mjs` against the live page (uses 2 Groq requests).
 
 ## Live demo from a laptop (server version)
 
@@ -108,7 +114,8 @@ It starts the server, opens a temporary public `https://<random>.trycloudflare.c
 ## Deploy
 
 ```powershell
-python ml\scripts\export_browser_models.py      # browser models and the chat function's data
+python ml\scripts\fetch_face_model.py            # face detector, if not done yet
+foreach ($p in 'classifier','faces','embedder','search') { python ml\scripts\export_browser_models.py --part $p }   # browser models and the chat function's data
 python deploy\push_vercel.py                    # page + chat function -> Vercel (needs VERCEL_TOKEN and GROQ_API_KEY in .env)
 ```
 
@@ -122,7 +129,7 @@ All training images, chat texts and scene pictures are free-licence (public doma
 
 ## Limitations
 
-- The classifier knows 14 objects. Other galaxies and nebulae often get a confident wrong guess instead of "not one of my objects".
+- The classifier knows 14 objects. Other galaxies and nebulae often get a confident wrong guess instead of "not one of my objects". Photos of people are caught by the face check only when a face is clearly visible; crowds, artwork and faces that are covered or turned away can still be taken for a planet or nebula.
 - Most training photos are processed archive images (Hubble, Webb, spacecraft); phone photos through a small telescope may score lower, and sideways photos are harder.
 - The chat knows only its 124 documents, and answers depend on Groq's free service. Rate limits are counted per running copy of the Vercel function, so they are approximate; Groq's own daily limit is the final ceiling.
 - The first photo or typed command downloads the browser models (16.1 MB classifier, 23.0 MB MiniLM; `browser_export_check.json`), so it is slow on a weak connection. The browser MiniLM is 8-bit, which changes one typed-command decision out of 47 compared with the server.

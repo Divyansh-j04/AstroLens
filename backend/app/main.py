@@ -73,6 +73,8 @@ def get_classifier():
         return None
     clf.predict(Image.new("RGB", (256, 256)))  # warm-up, so the first real upload is not slow
     log.info("classifier %s loaded: %d classes, threshold %.2f", clf.name, len(clf.classes), clf.threshold)
+    if clf.faces is None:
+        log.warning("face check off: run ml/scripts/fetch_face_model.py and ml/scripts/eval_faces.py")
     return clf
 
 
@@ -172,13 +174,16 @@ def classify(file: UploadFile = File(...)) -> ClassifyResponse:
         raise HTTPException(503, "The classifier is not loaded on the server.")
     start = time.perf_counter()
     top, gradcam = clf.classify(image)
+    face = clf.has_face(image)
     latency_ms = round((time.perf_counter() - start) * 1000, 1)
     names = {o.id: o.name for o in load_objects()}
-    unknown = clf.is_unknown(top)
-    log.info("classify: %s %.2f%s in %.0f ms", top[0][0], top[0][1], " (unknown)" if unknown else "", latency_ms)
+    unknown = clf.is_unknown(top) or face
+    log.info("classify: %s %.2f%s%s in %.0f ms", top[0][0], top[0][1], " (unknown)" if unknown else "",
+             " (face)" if face else "", latency_ms)
     return ClassifyResponse(
         top3=[Guess(id=c, name=names[c], prob=round(p, 4)) for c, p in top],
         is_unknown=unknown,
+        face_detected=face,
         threshold=clf.threshold,
         known_classes=len(clf.classes),
         gradcam_png_base64=gradcam,

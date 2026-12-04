@@ -62,7 +62,7 @@ Retrieved Nov 16, 2026 with `python ml/scripts/fetch_scene_images.py`, which als
 
 ## Training images (Phase 2)
 
-Retrieved Nov 15-16, 2026. Every image's title, page link, author and licence is in `ml/data/manifest.csv` (Wikimedia Commons) or `ml/data/manifest_topup.csv` (space-agency archives); `ml/data/manifest_unknown.csv` lists the unknown-object test photos. The images themselves are not committed. Counts are the 1,401 images used for training, validation and testing (`ml/data/split.csv`).
+Retrieved Nov 15-16, 2026. Every image's title, page link, author and licence is in `ml/data/manifest.csv` (Wikimedia Commons) or `ml/data/manifest_topup.csv` (space-agency archives); `ml/data/manifest_unknown.csv` lists the unknown-object test photos, and `ml/data/manifest_people.csv` the 77 photos of people (Wikimedia Commons, retrieved Dec 4, 2026) used only to test the face check. The images themselves are not committed. Counts are the 1,401 images used for training, validation and testing (`ml/data/split.csv`).
 
 **Licence rule** (`ml/scripts/licences.py`, tested in `tests/test_licences.py`): only public domain, CC0, CC BY and CC BY-SA are used, plus NASA/JPL Photojournal images whose credit is NASA or JPL with no copyright notice. Non-commercial (NC), no-derivatives (ND), "all rights reserved" and copyrighted images are left out.
 
@@ -130,3 +130,5 @@ Simple English Wikipedia has no article for the Ring Nebula, Eagle Nebula, Beehi
 | Omega Centauri | 3 | 7,004 | [Wikipedia: Omega Centauri](https://en.wikipedia.org/wiki/Omega_Centauri); [Simple English Wikipedia: Omega Centauri](https://simple.wikipedia.org/wiki/Omega_Centauri); [Wikipedia: Globular cluster](https://en.wikipedia.org/wiki/Globular_cluster) |
 
 **Embedding model:** `sentence-transformers/all-MiniLM-L6-v2` (Apache 2.0), revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, downloaded from Hugging Face.
+
+**Face detector:** YuNet `face_detection_yunet_2023mar.onnx` (OpenCV Zoo, MIT licence, Shiqi Yu), from https://huggingface.co/opencv/face_detection_yunet, SHA-256 `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`; downloaded by `ml/scripts/fetch_face_model.py`.

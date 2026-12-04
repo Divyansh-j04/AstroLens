@@ -21,7 +21,7 @@ export function checkFile(file) {
   if (file.size > MAX_UPLOAD_BYTES) throw new UploadError('That image is larger than 8 MB. Please choose a smaller photo.')
 }
 
-/** Classify a photo. Resolves to { top3, is_unknown, threshold, known_classes, gradcam_png_base64, latency_ms };
+/** Classify a photo. Resolves to { top3, is_unknown, face_detected, threshold, known_classes, gradcam_png_base64, latency_ms };
  *  rejects with an UploadError carrying a plain message. */
 export async function classifyImage(file) {
   checkFile(file)
