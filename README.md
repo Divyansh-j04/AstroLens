@@ -2,7 +2,7 @@
 
 Upload a photo of a planet, nebula or star cluster. AstroLens recognises it, flies a 3D camera to it, shows a short fact card and a heatmap of what it looked at, and answers your questions from NASA and Wikipedia texts with numbered sources. You can also type where to go ("the red planet", "M42", even "jupitr").
 
-**Live page:** https://astrolens-rho.vercel.app · **Code:** https://github.com/Divyansh-j04/AstroLens · Course project for CSE471 (Computer Vision) and CSE472 (Natural Language Processing). Full write-up: [REPORT.md](REPORT.md).
+**Live page:** https://astrolens-rho.vercel.app · **Code:** https://github.com/Divyansh-j04/AstroLens · Started as a course project for CSE471 (Computer Vision) and CSE472 (Natural Language Processing).
 
 > The live page shows the 3D scene only. The server is not deployed yet, so photo upload, chat and typed commands work only when you run AstroLens locally (see [Run it locally](#run-it-locally)).
 
@@ -26,7 +26,7 @@ flowchart LR
 
 ## Results
 
-Every number comes from a file in [`ml/results/`](ml/results); see [REPORT.md](REPORT.md) for the tables and how each was measured.
+Every number comes from a file in [`ml/results/`](ml/results), written by the script that measured it.
 
 | What | Result | Source |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ python ml\scripts\predict.py photo.jpg          # top 3 for any photo
 python ml\scripts\collect_texts.py              # chat texts (Wikipedia, NASA)
 python ml\scripts\make_pairs.py                 # training questions for the search model (Groq; resumes)
 python ml\scripts\finetune_embedder.py          # fine-tune MiniLM (under 1 min on an RTX 4060)
-python ml\scripts\eval_retrieval.py             # original vs fine-tuned search (REPORT Table F)
+python ml\scripts\eval_retrieval.py             # original vs fine-tuned search
 python ml\scripts\build_index.py --model fine-tuned   # MiniLM index
 python ml\scripts\eval_rag.py                   # chat and command evaluation
 ```
@@ -105,8 +105,6 @@ All training images, chat texts and scene pictures are free-licence (public doma
 - Most training photos are processed archive images (Hubble, Webb, spacecraft); phone photos through a small telescope may score lower, and sideways photos are harder.
 - The chat knows only its 124 documents, and answers depend on Groq's free service.
 - The normal 3D view compresses sizes and distances; in the true view, small bodies and far pictures are drawn larger than real so they stay visible. The planets do not move along their orbits.
-
-More in [REPORT.md, section 11](REPORT.md#11-limitations-and-future-work).
 
 ## Licence
 
