@@ -136,6 +136,22 @@ All training images, chat texts and scene pictures are free-licence (public doma
 - The first photo or typed command downloads the browser models (16.1 MB classifier, 23.0 MB MiniLM; `browser_export_check.json`), so it is slow on a weak connection. The browser MiniLM is 8-bit, which changes one typed-command decision out of 47 compared with the server.
 - The normal 3D view compresses sizes and distances; in the true view, small bodies and far pictures are drawn larger than real so they stay visible. The planets do not move along their orbits.
 
+## Future scope
+
+Ideas for making the scene more realistic, roughly in order. Times are rough estimates.
+
+1. **Real positions (next, about 3.5-4.5 hours).** Place the planets and moons where they really are when the page loads (no time slider), computed in the browser from NASA JPL's approximate orbital elements for the planets and mean orbital elements for the moons, and checked against JPL Horizons. With it:
+   - turn the background stars and deep-sky objects by 23.4 degrees so the Solar System's plane is the ecliptic: planets then line up with the zodiac, and Earth's axis (already tilted) points at Polaris;
+   - draw moon orbits in their real planes: Uranus's moons round its tipped equator, Triton's steep backwards orbit, the Moon close to the ecliptic;
+   - in the "True distances" view, real distances from the Sun on oval (elliptical) orbits.
+2. **Sharper planet maps.** Planets use 1024-pixel maps while the moons use 2048; Solar System Scope also offers larger versions under the same licence.
+3. **Earth details.** A cloud layer, city lights on the night side, sunlight glinting off the oceans and a thin blue glow at the edge; coloured haze glows for Venus, Mars and Titan.
+4. **Milky Way background.** An all-sky panorama (for example ESA's Gaia map) lined up with the real sky.
+5. **Surface relief** for the Moon, Mercury and Mars, so craters cast shading near the day/night line.
+6. **Shadows and glow.** Saturn's rings shadowing the planet, moons casting shadows on Jupiter, and a bloom effect so the Sun dazzles.
+7. **Real nebula shapes** for the Crab, Ring and Orion nebulae (about 1-1.5 hours): place their 3D particles on published 3D shapes instead of a random depth.
+8. **Smaller options.** Show Uranus's rings at their true width when zoomed in close; give very slow spinners (Venus, Mercury) a minimum display speed; an enhanced infrared map of Uranus that shows its bands and storms.
+
 ## Licence
 
 The code in this repository is released under the [MIT licence](LICENSE). The images, texts and star catalogue it uses keep their own free licences, listed in [ml/data/SOURCES.md](ml/data/SOURCES.md) and in the section above.
