@@ -150,18 +150,23 @@ async function checkNavigate(page) {
   const rows = []
   for (const ref of reference) {
     const r = await page.evaluate((text) => window.__nav.navigateInBrowser(text), ref.text)
-    rows.push({ ref, r, correct: r.intent === 'fly_to' && r.object_id === ref.expect })
+    // A thing AstroLens lacks (expect null, type not_included) is right when it is not flown to anything.
+    rows.push({ ref, r, correct: ref.expect ? r.intent === 'fly_to' && r.object_id === ref.expect : r.intent !== 'fly_to' })
   }
+  const known = rows.filter(({ ref }) => ref.expect)
+  const outside = rows.filter(({ ref }) => !ref.expect)
   const differ = rows.filter(({ ref, r }) => ref.intent !== r.intent || ref.object_id !== r.object_id)
   const scoreDiffs = rows.map(({ ref, r }) => Math.abs(ref.score - r.score))
   const byType = {}
   for (const { ref, correct } of rows) byType[ref.type] = (byType[ref.type] ?? 0) + (correct ? 1 : 0)
   return {
-    phrases: rows.length,
-    correct_browser: `${rows.filter((x) => x.correct).length} of ${rows.length}`,
-    correct_python_8bit: `${reference.filter((x) => x.correct).length} of ${reference.length}`,
+    phrases: known.length,
+    correct_browser: `${known.filter((x) => x.correct).length} of ${known.length}`,
+    correct_python_8bit: `${known.filter(({ ref }) => ref.correct).length} of ${known.length}`,
+    not_included_phrases: outside.length,
+    not_included_flown_somewhere: outside.filter(({ r }) => r.intent === 'fly_to').map(({ ref, r }) => `${ref.text} -> ${r.object_id}`),
     correct_by_type: byType,
-    same_decision_as_python: `${rows.length - differ.length} of ${rows.length}`,
+    same_decision_as_python: `${rows.length - differ.length} of ${rows.length} (all phrases)`,
     differences: differ.map(({ ref, r }) => ({ text: ref.text, python: `${ref.intent} ${ref.object_id}`, browser: `${r.intent} ${r.object_id}` })),
     top_score_difference_max: +Math.max(...scoreDiffs).toFixed(4),
     model_load_ms: loadMs,

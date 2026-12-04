@@ -21,7 +21,7 @@ The same models also run on a FastAPI server (`backend/`), which is what you get
 
 - **Recognising photos (Computer Vision):** EfficientNet-B0, fine-tuned by transfer learning. Below a confidence threshold it says "not one of my known objects" instead of guessing. A face detector (YuNet) also rejects photos of people: the classifier only knows its 14 objects, and to it a close-up face (a rounded, shaded shape with features stacked like cloud bands) looks most like Jupiter. Grad-CAM shows which part of the photo decided the answer.
 - **Answering questions (NLP, retrieval-augmented generation):** the question is turned into a MiniLM embedding (MiniLM fine-tuned on astronomy questions by contrastive learning), the 5 closest paragraphs are found, and the language model may answer only from them, citing [1], [2]. If they don't hold the answer, it says "I don't know from my sources."
-- **Typed commands (NLP):** text is compared with every object's name and nicknames by meaning (MiniLM) and by spelling, then the page flies there, asks "did you mean", or treats the text as a question.
+- **Typed commands (NLP):** text is compared with every object's name and nicknames by meaning (MiniLM) and by spelling, then the page flies there, asks "did you mean", or treats the text as a question. A single word is matched by spelling only: to MiniLM the names of different planets mean almost the same, so "pluto" (not in AstroLens) used to fly to Neptune; now it is asked in the chat.
 - **3D scene:** 8,834 real stars, the Solar System with 16 moons, and nebulae and clusters at their real sky positions. The normal view is compressed; the **True distances** switch puts everything at its real distance, and the zoom (wheel or + / −) travels from the moons out past the farthest cluster.
 
 ## Results
@@ -38,6 +38,7 @@ Every number comes from a file in [`ml/results/`](ml/results), written by the sc
 | Chat: questions the texts cannot answer, refused | 12 of 12 | `rag_eval_summary.json` |
 | Chat: answers containing the expected fact / citing a source | 36 of 38 / 38 of 38 | `rag_eval_summary.json` |
 | Typed commands sent to the right object | 41 of 47 | `rag_eval_summary.json` |
+| Things AstroLens doesn't have (20, e.g. Pluto, Sirius, Andromeda) flown to a wrong object | 1 of 20 (proxima centauri, to Omega Centauri) | `rag_eval_summary.json` |
 | Search fine-tuning, 32 hand-written questions on unseen documents: right paragraph first / in top 5 | 5 → 10 / 16 → 19 | `retrieval_compare.json` |
 
 **The live page (browser version)** gives the same answers as the server:
@@ -45,12 +46,12 @@ Every number comes from a file in [`ml/results/`](ml/results), written by the sc
 | What | Result | Source |
 | --- | --- | --- |
 | Test photos with the same top guess and the same "unknown" decision as PyTorch | 189 of 189 | `browser_check.json` |
-| Typed commands: same decision as Python on the same model / sent to the right object | 47 of 47 / 42 of 47 | `browser_check.json` |
+| Typed commands: same decision as Python on the same model (47 phrases + 20 things AstroLens lacks) / sent to the right object | 67 of 67 / 42 of 47 | `browser_check.json` |
 | Chat search: same 5 paragraphs as Python (any order) | 70 of 70 | `browser_check.json` |
 | Face check: same decision as Python (189 test photos + 77 photos of people) | 266 of 266 | `browser_check.json` |
-| Time in the browser, median: photo to answer (with the face check) / typed command / chat search | 242 ms / 9.9 ms / 17.9 ms | `browser_check.json` |
-| Live site check: Saturn photo, cat photo, a portrait the classifier alone took for Jupiter, "the red planet", a chat answer with sources, an off-topic question refused | 6 of 6 | `live_check.json` |
-| Live site check: responses scanned for the Groq key / containing it | 62 / 0 | `live_check.json` |
+| Time in the browser, median: photo to answer (with the face check) / typed command / chat search | 242 ms / 7.1 ms / 17.9 ms | `browser_check.json` |
+| Live site check: Saturn photo, cat photo, a portrait the classifier alone took for Jupiter, "the red planet", a chat answer with sources, an off-topic question refused, "pluto" not flown anywhere | 7 of 7 | `live_check.json` |
+| Live site check: responses scanned for the Groq key / containing it | 63 / 0 | `live_check.json` |
 
 Six of the 20 objects (Ring, Horsehead, Pleiades, Beehive, M13, Omega Centauri) had too few free-licence photos to train on; they are in the scene and the chat, but the classifier does not recognise them.
 

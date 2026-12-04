@@ -46,6 +46,7 @@ Part "faces":
 Usage (from the project root):
     python ml/scripts/export_browser_models.py --part classifier
     python ml/scripts/export_browser_models.py --part embedder
+    python ml/scripts/export_browser_models.py --part navigate   # command reference only (after a rule change)
     python ml/scripts/export_browser_models.py --part search
     python ml/scripts/export_browser_models.py --part faces
 """
@@ -241,29 +242,8 @@ def export_embedder() -> dict:
     alias_vectors = onnx8([e["text"] for e in entries])
     write_vectors(OUT / "aliases", entries, alias_vectors, {"model": "minilm/model.onnx (8-bit)"})
 
-    def run(embed_fn) -> list[dict]:
-        navigator.embed = embed_fn
-        navigator.alias_table.cache_clear()
-        rows = []
-        for p in phrases:
-            r = navigator.navigate(p["text"], objects)
-            rows.append({"text": p["text"], "expect": p["expect"], "type": p["type"], "intent": r["intent"],
-                         "object_id": r["object_id"], "score": r["score"],
-                         "candidates": [c["id"] for c in r["candidates"]],
-                         "correct": r["intent"] == "fly_to" and r["object_id"] == p["expect"]})
-        return rows
-
-    original_embed = navigator.embed
-    try:
-        server_rows, browser_rows = run(original_embed), run(onnx8)
-    finally:
-        navigator.embed = original_embed
-        navigator.alias_table.cache_clear()
     size_fp32 = full.stat().st_size
     del onnx32
-    (RESULTS / "navigate_reference.json").write_text(json.dumps(browser_rows, indent=0), encoding="utf-8")
-    changed = [{"text": a["text"], "server": f"{a['intent']} {a['object_id']}", "8-bit": f"{b['intent']} {b['object_id']}"}
-               for a, b in zip(server_rows, browser_rows) if (a["intent"], a["object_id"]) != (b["intent"], b["object_id"])]
     return {
         "model_file": "frontend/public/models/minilm/model.onnx",
         "size_mb_fp32": round(size_fp32 / 1e6, 1),
@@ -273,10 +253,59 @@ def export_embedder() -> dict:
         "cosine_8bit_vs_pytorch_min": round(float(cos8.min()), 4),
         "cosine_8bit_vs_pytorch_median": round(float(np.median(cos8)), 4),
         "alias_phrases": len(entries),
-        "commands_correct_server": f"{sum(r['correct'] for r in server_rows)} of {len(phrases)}",
-        "commands_correct_8bit": f"{sum(r['correct'] for r in browser_rows)} of {len(phrases)}",
+        **navigate_reference(onnx8),
+    }
+
+
+def navigate_reference(onnx8) -> dict:
+    """The command phrases of ml/data/eval/commands.json through the server's rules, with the server's
+    MiniLM and with the browser's 8-bit one. Writes ml/results/navigate_reference.json (8-bit answers)
+    for the browser check. Phrases in "not_included" (things AstroLens lacks) are correct when not flown."""
+    from app.main import object_tuple
+    from app.nlp import navigator
+
+    commands = json.loads((ROOT / "ml" / "data" / "eval" / "commands.json").read_text(encoding="utf-8"))
+    phrases, outside = commands["phrases"], commands.get("not_included", [])
+    objects = object_tuple()
+
+    def run(embed_fn) -> list[dict]:
+        navigator.embed = embed_fn
+        navigator.alias_table.cache_clear()
+        rows = []
+        for p in phrases + outside:
+            r = navigator.navigate(p["text"], objects)
+            correct = (r["intent"] == "fly_to" and r["object_id"] == p["expect"]) if p["expect"] else r["intent"] != "fly_to"
+            rows.append({"text": p["text"], "expect": p["expect"], "type": p["type"], "intent": r["intent"],
+                         "object_id": r["object_id"], "score": r["score"],
+                         "candidates": [c["id"] for c in r["candidates"]], "correct": correct})
+        return rows
+
+    original_embed = navigator.embed
+    try:
+        server_rows, browser_rows = run(original_embed), run(onnx8)
+    finally:
+        navigator.embed = original_embed
+        navigator.alias_table.cache_clear()
+    (RESULTS / "navigate_reference.json").write_text(json.dumps(browser_rows, indent=0), encoding="utf-8")
+    changed = [{"text": a["text"], "server": f"{a['intent']} {a['object_id']}", "8-bit": f"{b['intent']} {b['object_id']}"}
+               for a, b in zip(server_rows, browser_rows) if (a["intent"], a["object_id"]) != (b["intent"], b["object_id"])]
+    inside = lambda rows: rows[:len(phrases)]  # noqa: E731
+    flown = lambda rows: sum(r["intent"] == "fly_to" for r in rows[len(phrases):])  # noqa: E731
+    return {
+        "commands_correct_server": f"{sum(r['correct'] for r in inside(server_rows))} of {len(phrases)}",
+        "commands_correct_8bit": f"{sum(r['correct'] for r in inside(browser_rows))} of {len(phrases)}",
+        "not_included_flown_somewhere_server": f"{flown(server_rows)} of {len(outside)}",
+        "not_included_flown_somewhere_8bit": f"{flown(browser_rows)} of {len(outside)}",
         "decisions_changed_by_8bit": changed,
     }
+
+
+def export_navigate() -> dict:
+    """Only the command reference, with the 8-bit model already exported (no new export)."""
+    folder = OUT / "minilm"
+    if not (folder / "model.onnx").exists():
+        sys.exit("No browser MiniLM: run python ml/scripts/export_browser_models.py --part embedder first.")
+    return navigate_reference(OnnxEmbedder(folder / "model.onnx", folder / "tokenizer.json"))
 
 
 CURRENT_OBJECT_BONUS = 0.10  # as in backend/app/nlp/retriever.py
@@ -369,7 +398,7 @@ def export_faces() -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", choices=["classifier", "embedder", "search", "faces"], required=True)
+    ap.add_argument("--part", choices=["classifier", "embedder", "navigate", "search", "faces"], required=True)
     args = ap.parse_args()
     RESULTS.mkdir(exist_ok=True)
     out_file = RESULTS / "browser_export_check.json"
@@ -382,8 +411,10 @@ def main() -> None:
         results["search"] = export_search()
     if args.part == "faces":
         results["faces"] = export_faces()
+    if args.part == "navigate":  # refreshes the command part of the embedder's results
+        results["embedder"] = {**results.get("embedder", {}), **export_navigate()}
     out_file.write_text(json.dumps(results, indent=2), encoding="utf-8")
-    print(json.dumps(results[args.part], indent=2))
+    print(json.dumps(results["embedder" if args.part == "navigate" else args.part], indent=2))
 
 
 if __name__ == "__main__":

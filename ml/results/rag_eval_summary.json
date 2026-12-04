@@ -46,7 +46,11 @@
       "all_correct": 36,
       "phrases": 47,
       "clarification_asked": 4,
-      "median_ms": 8.0
+      "median_ms": 16.0,
+      "not_included_phrases": 20,
+      "not_included_flown_somewhere": 3,
+      "not_included_asked": 5,
+      "not_included_sent_to_chat": 12
     },
     "MiniLM + spelling": {
       "exact_correct": 15,
@@ -60,7 +64,11 @@
       "all_correct": 42,
       "phrases": 47,
       "clarification_asked": 1,
-      "median_ms": 8.5
+      "median_ms": 15.6,
+      "not_included_phrases": 20,
+      "not_included_flown_somewhere": 1,
+      "not_included_asked": 7,
+      "not_included_sent_to_chat": 12
     },
     "MiniLM + spelling + margin (app)": {
       "exact_correct": 15,
@@ -74,13 +82,19 @@
       "all_correct": 41,
       "phrases": 47,
       "clarification_asked": 4,
-      "median_ms": 8.3
+      "median_ms": 20.0,
+      "not_included_phrases": 20,
+      "not_included_flown_somewhere": 1,
+      "not_included_asked": 7,
+      "not_included_sent_to_chat": 12
     }
   },
   "command_thresholds": {
     "fly": 0.6,
     "ask": 0.45,
-    "margin": 0.05
+    "margin": 0.05,
+    "single_word_spelling_fly": 0.75,
+    "single_word_spelling_ask": 0.6
   },
   "refusal_text": "I don't know from my sources.",
   "note": "language model temperature 0.2, so answers can differ slightly between runs"

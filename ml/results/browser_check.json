@@ -20,17 +20,22 @@
     "phrases": 47,
     "correct_browser": "42 of 47",
     "correct_python_8bit": "42 of 47",
+    "not_included_phrases": 20,
+    "not_included_flown_somewhere": [
+      "proxima centauri -> omega_centauri"
+    ],
     "correct_by_type": {
       "exact": 15,
       "nickname": 12,
       "typo": 9,
-      "moon": 6
+      "moon": 6,
+      "not_included": 19
     },
-    "same_decision_as_python": "47 of 47",
+    "same_decision_as_python": "67 of 67 (all phrases)",
     "differences": [],
-    "top_score_difference_max": 0,
-    "model_load_ms": 2044,
-    "ms_median": 9.9,
+    "top_score_difference_max": 0.003,
+    "model_load_ms": 2741,
+    "ms_median": 7.1,
     "console_errors": 0
   },
   "search": {

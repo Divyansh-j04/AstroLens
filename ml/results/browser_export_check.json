@@ -29,8 +29,15 @@
         "text": "Jupiter's biggest moon",
         "server": "clarify None",
         "8-bit": "fly_to ganymede"
+      },
+      {
+        "text": "milky way",
+        "server": "clarify None",
+        "8-bit": "chat None"
       }
-    ]
+    ],
+    "not_included_flown_somewhere_server": "1 of 20",
+    "not_included_flown_somewhere_8bit": "1 of 20"
   },
   "search": {
     "paragraphs": 1961,

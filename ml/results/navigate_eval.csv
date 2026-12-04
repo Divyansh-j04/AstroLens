@@ -46,14 +46,34 @@ MiniLM only,fly to the death star moon,moon,mimas,True,fly_to,mimas,0.966,mimas 
 MiniLM only,Jupiter's biggest moon,moon,ganymede,False,fly_to,ganymede,0.678,ganymede titania jupiter,True
 MiniLM only,neptune's moon,moon,triton,False,fly_to,neptune,0.823,neptune triton saturn,False
 MiniLM only,ganymeed,moon,ganymede,,fly_to,ganymede,0.913,ganymede ring_nebula miranda,True
+MiniLM only,pluto,not_included,,,fly_to,neptune,0.64,neptune triton uranus,False
+MiniLM only,take me to pluto,not_included,,,fly_to,neptune,0.64,neptune triton uranus,False
+MiniLM only,ceres,not_included,,,chat,,0.442,deimos omega_centauri miranda,True
+MiniLM only,eris,not_included,,,chat,,0.361,enceladus deimos mars,True
+MiniLM only,charon,not_included,,,clarify,,0.476,moon triton,True
+MiniLM only,andromeda,not_included,,,chat,,0.441,pleiades titan eagle_nebula,True
+MiniLM only,andromeda galaxy,not_included,,,clarify,,0.466,eagle_nebula ring_nebula,True
+MiniLM only,sirius,not_included,,,clarify,,0.461,sun venus,True
+MiniLM only,betelgeuse,not_included,,,clarify,,0.495,beehive_cluster enceladus,True
+MiniLM only,polaris,not_included,,,chat,,0.387,titania mars earth,True
+MiniLM only,vega,not_included,,,chat,,0.411,earth venus sun,True
+MiniLM only,halley's comet,not_included,,,chat,,0.355,sun uranus moon,True
+MiniLM only,the kuiper belt,not_included,,,chat,,0.315,pleiades ring_nebula saturn,True
+MiniLM only,the asteroid belt,not_included,,,chat,,0.397,saturn mars earth,True
+MiniLM only,voyager 1,not_included,,,chat,,0.421,mimas ariel saturn,True
+MiniLM only,black hole,not_included,,,chat,,0.394,moon sun mercury,True
+MiniLM only,milky way,not_included,,,clarify,,0.452,carina_nebula sun,True
+MiniLM only,proxima centauri,not_included,,,fly_to,omega_centauri,0.602,omega_centauri pleiades beehive_cluster,False
+MiniLM only,hubble telescope,not_included,,,chat,,0.431,ring_nebula horsehead_nebula orion_nebula,True
+MiniLM only,whirlpool galaxy,not_included,,,chat,,0.394,hercules_cluster omega_centauri ring_nebula,True
 MiniLM + spelling,Sun,exact,sun,,fly_to,sun,1.0,sun saturn moon,True
-MiniLM + spelling,Mercury,exact,mercury,,fly_to,mercury,1.0,mercury neptune earth,True
+MiniLM + spelling,Mercury,exact,mercury,,fly_to,mercury,1.0,mercury earth omega_centauri,True
 MiniLM + spelling,Venus,exact,venus,,fly_to,venus,1.0,venus enceladus uranus,True
-MiniLM + spelling,go to Earth,exact,earth,,fly_to,earth,1.0,earth moon venus,True
-MiniLM + spelling,Moon,exact,moon,,fly_to,moon,1.0,moon triton mimas,True
+MiniLM + spelling,go to Earth,exact,earth,,fly_to,earth,1.0,earth venus moon,True
+MiniLM + spelling,Moon,exact,moon,,fly_to,moon,1.0,moon oberon enceladus,True
 MiniLM + spelling,fly to Mars,exact,mars,,fly_to,mars,1.0,mars phobos deimos,True
 MiniLM + spelling,Jupiter,exact,jupiter,,fly_to,jupiter,1.0,jupiter io europa,True
-MiniLM + spelling,take me to Saturn,exact,saturn,,fly_to,saturn,1.0,saturn mimas enceladus,True
+MiniLM + spelling,take me to Saturn,exact,saturn,,fly_to,saturn,1.0,saturn mimas rhea,True
 MiniLM + spelling,Neptune,exact,neptune,,fly_to,neptune,1.0,neptune triton saturn,True
 MiniLM + spelling,Orion Nebula,exact,orion_nebula,,fly_to,orion_nebula,1.0,orion_nebula ring_nebula eagle_nebula,True
 MiniLM + spelling,show me the Crab Nebula,exact,crab_nebula,,fly_to,crab_nebula,1.0,crab_nebula carina_nebula eagle_nebula,True
@@ -66,7 +86,7 @@ MiniLM + spelling,the ringed planet,nickname,saturn,True,fly_to,saturn,1.0,satur
 MiniLM + spelling,seven sisters,nickname,pleiades,True,fly_to,pleiades,1.0,pleiades venus beehive_cluster,True
 MiniLM + spelling,show me the Pillars of Creation,nickname,eagle_nebula,True,fly_to,eagle_nebula,1.0,eagle_nebula titania venus,True
 MiniLM + spelling,the morning star,nickname,venus,True,fly_to,venus,1.0,venus sun ring_nebula,True
-MiniLM + spelling,M42,nickname,orion_nebula,True,fly_to,orion_nebula,1.0,orion_nebula beehive_cluster pleiades,True
+MiniLM + spelling,M42,nickname,orion_nebula,True,fly_to,orion_nebula,1.0,orion_nebula pleiades beehive_cluster,True
 MiniLM + spelling,go to M13,nickname,hercules_cluster,True,fly_to,hercules_cluster,1.0,hercules_cluster crab_nebula eagle_nebula,True
 MiniLM + spelling,Praesepe,nickname,beehive_cluster,True,fly_to,beehive_cluster,1.0,beehive_cluster pleiades horsehead_nebula,True
 MiniLM + spelling,the blue planet,nickname,earth,True,fly_to,earth,1.0,earth mars uranus,True
@@ -80,27 +100,47 @@ MiniLM + spelling,jupitr,typo,jupiter,,fly_to,jupiter,0.923,jupiter io europa,Tr
 MiniLM + spelling,satrun,typo,saturn,,fly_to,saturn,0.833,saturn mimas rhea,True
 MiniLM + spelling,neptun,typo,neptune,,fly_to,neptune,0.923,neptune triton saturn,True
 MiniLM + spelling,mercurry,typo,mercury,,fly_to,mercury,0.933,mercury earth omega_centauri,True
-MiniLM + spelling,plaeides,typo,pleiades,,fly_to,pleiades,0.875,pleiades beehive_cluster ganymede,True
+MiniLM + spelling,plaeides,typo,pleiades,,fly_to,pleiades,0.875,pleiades ganymede beehive_cluster,True
 MiniLM + spelling,orion nebulla,typo,orion_nebula,,fly_to,orion_nebula,0.96,orion_nebula ring_nebula carina_nebula,True
 MiniLM + spelling,carina nebual,typo,carina_nebula,,fly_to,carina_nebula,0.923,carina_nebula ring_nebula orion_nebula,True
 MiniLM + spelling,please take me to the horse head nebula,typo,horsehead_nebula,,fly_to,horsehead_nebula,0.97,horsehead_nebula ring_nebula eagle_nebula,True
 MiniLM + spelling,can you show me the ring nebula please,typo,ring_nebula,,chat,ring_nebula,0.898,ring_nebula eagle_nebula orion_nebula,False
 MiniLM + spelling,i want to visit uranus now,typo,uranus,,fly_to,uranus,0.873,uranus ariel miranda,True
 MiniLM + spelling,take me to Titan,moon,titan,,fly_to,titan,1.0,titan titania triton,True
-MiniLM + spelling,Europa,moon,europa,,fly_to,europa,1.0,europa jupiter earth,True
+MiniLM + spelling,Europa,moon,europa,,fly_to,europa,1.0,europa earth uranus,True
 MiniLM + spelling,the volcanic moon,moon,io,True,fly_to,io,1.0,io moon iapetus,True
 MiniLM + spelling,fly to the death star moon,moon,mimas,True,fly_to,mimas,1.0,mimas moon enceladus,True
 MiniLM + spelling,Jupiter's biggest moon,moon,ganymede,False,fly_to,ganymede,0.678,ganymede titania io,True
 MiniLM + spelling,neptune's moon,moon,triton,False,fly_to,neptune,0.823,neptune triton moon,False
-MiniLM + spelling,ganymeed,moon,ganymede,,fly_to,ganymede,0.913,ganymede miranda neptune,True
+MiniLM + spelling,ganymeed,moon,ganymede,,fly_to,ganymede,0.875,ganymede miranda neptune,True
+MiniLM + spelling,pluto,not_included,,,chat,,0.462,callisto moon mars,True
+MiniLM + spelling,take me to pluto,not_included,,,chat,,0.462,callisto moon mars,True
+MiniLM + spelling,ceres,not_included,,,chat,,0.462,pleiades beehive_cluster mars,True
+MiniLM + spelling,eris,not_included,,,clarify,,0.6,deimos mars,True
+MiniLM + spelling,charon,not_included,,,chat,,0.5,saturn oberon triton,True
+MiniLM + spelling,andromeda,not_included,,,chat,,0.588,ganymede miranda earth,True
+MiniLM + spelling,andromeda galaxy,not_included,,,clarify,,0.466,eagle_nebula ring_nebula,True
+MiniLM + spelling,sirius,not_included,,,chat,,0.5,uranus pleiades deimos,True
+MiniLM + spelling,betelgeuse,not_included,,,chat,,0.526,enceladus iapetus beehive_cluster,True
+MiniLM + spelling,polaris,not_included,,,chat,,0.545,mars pleiades saturn,True
+MiniLM + spelling,vega,not_included,,,chat,,0.5,venus rhea omega_centauri,True
+MiniLM + spelling,halley's comet,not_included,,,clarify,,0.552,mercury callisto,True
+MiniLM + spelling,the kuiper belt,not_included,,,clarify,,0.5,io europa,True
+MiniLM + spelling,the asteroid belt,not_included,,,clarify,,0.556,ariel neptune,True
+MiniLM + spelling,voyager 1,not_included,,,chat,,0.444,crab_nebula mimas eagle_nebula,True
+MiniLM + spelling,black hole,not_included,,,clarify,,0.5,triton earth,True
+MiniLM + spelling,milky way,not_included,,,clarify,,0.452,carina_nebula sun,True
+MiniLM + spelling,proxima centauri,not_included,,,fly_to,omega_centauri,0.8,omega_centauri venus sun,False
+MiniLM + spelling,hubble telescope,not_included,,,chat,,0.431,ring_nebula mercury earth,True
+MiniLM + spelling,whirlpool galaxy,not_included,,,chat,,0.394,hercules_cluster omega_centauri ring_nebula,True
 MiniLM + spelling + margin (app),Sun,exact,sun,,fly_to,sun,1.0,sun saturn moon,True
-MiniLM + spelling + margin (app),Mercury,exact,mercury,,fly_to,mercury,1.0,mercury neptune earth,True
+MiniLM + spelling + margin (app),Mercury,exact,mercury,,fly_to,mercury,1.0,mercury earth omega_centauri,True
 MiniLM + spelling + margin (app),Venus,exact,venus,,fly_to,venus,1.0,venus enceladus uranus,True
-MiniLM + spelling + margin (app),go to Earth,exact,earth,,fly_to,earth,1.0,earth moon venus,True
-MiniLM + spelling + margin (app),Moon,exact,moon,,fly_to,moon,1.0,moon triton mimas,True
+MiniLM + spelling + margin (app),go to Earth,exact,earth,,fly_to,earth,1.0,earth venus moon,True
+MiniLM + spelling + margin (app),Moon,exact,moon,,fly_to,moon,1.0,moon oberon enceladus,True
 MiniLM + spelling + margin (app),fly to Mars,exact,mars,,fly_to,mars,1.0,mars phobos deimos,True
 MiniLM + spelling + margin (app),Jupiter,exact,jupiter,,fly_to,jupiter,1.0,jupiter io europa,True
-MiniLM + spelling + margin (app),take me to Saturn,exact,saturn,,fly_to,saturn,1.0,saturn mimas enceladus,True
+MiniLM + spelling + margin (app),take me to Saturn,exact,saturn,,fly_to,saturn,1.0,saturn mimas rhea,True
 MiniLM + spelling + margin (app),Neptune,exact,neptune,,fly_to,neptune,1.0,neptune triton saturn,True
 MiniLM + spelling + margin (app),Orion Nebula,exact,orion_nebula,,fly_to,orion_nebula,1.0,orion_nebula ring_nebula eagle_nebula,True
 MiniLM + spelling + margin (app),show me the Crab Nebula,exact,crab_nebula,,fly_to,crab_nebula,1.0,crab_nebula carina_nebula eagle_nebula,True
@@ -113,7 +153,7 @@ MiniLM + spelling + margin (app),the ringed planet,nickname,saturn,True,fly_to,s
 MiniLM + spelling + margin (app),seven sisters,nickname,pleiades,True,fly_to,pleiades,1.0,pleiades venus beehive_cluster,True
 MiniLM + spelling + margin (app),show me the Pillars of Creation,nickname,eagle_nebula,True,fly_to,eagle_nebula,1.0,eagle_nebula titania venus,True
 MiniLM + spelling + margin (app),the morning star,nickname,venus,True,fly_to,venus,1.0,venus sun ring_nebula,True
-MiniLM + spelling + margin (app),M42,nickname,orion_nebula,True,fly_to,orion_nebula,1.0,orion_nebula beehive_cluster pleiades,True
+MiniLM + spelling + margin (app),M42,nickname,orion_nebula,True,fly_to,orion_nebula,1.0,orion_nebula pleiades beehive_cluster,True
 MiniLM + spelling + margin (app),go to M13,nickname,hercules_cluster,True,fly_to,hercules_cluster,1.0,hercules_cluster crab_nebula eagle_nebula,True
 MiniLM + spelling + margin (app),Praesepe,nickname,beehive_cluster,True,fly_to,beehive_cluster,1.0,beehive_cluster pleiades horsehead_nebula,True
 MiniLM + spelling + margin (app),the blue planet,nickname,earth,True,fly_to,earth,1.0,earth mars uranus,True
@@ -127,16 +167,36 @@ MiniLM + spelling + margin (app),jupitr,typo,jupiter,,fly_to,jupiter,0.923,jupit
 MiniLM + spelling + margin (app),satrun,typo,saturn,,fly_to,saturn,0.833,saturn mimas rhea,True
 MiniLM + spelling + margin (app),neptun,typo,neptune,,fly_to,neptune,0.923,neptune triton saturn,True
 MiniLM + spelling + margin (app),mercurry,typo,mercury,,fly_to,mercury,0.933,mercury earth omega_centauri,True
-MiniLM + spelling + margin (app),plaeides,typo,pleiades,,fly_to,pleiades,0.875,pleiades beehive_cluster ganymede,True
+MiniLM + spelling + margin (app),plaeides,typo,pleiades,,fly_to,pleiades,0.875,pleiades ganymede beehive_cluster,True
 MiniLM + spelling + margin (app),orion nebulla,typo,orion_nebula,,fly_to,orion_nebula,0.96,orion_nebula ring_nebula carina_nebula,True
 MiniLM + spelling + margin (app),carina nebual,typo,carina_nebula,,fly_to,carina_nebula,0.923,carina_nebula ring_nebula orion_nebula,True
 MiniLM + spelling + margin (app),please take me to the horse head nebula,typo,horsehead_nebula,,fly_to,horsehead_nebula,0.97,horsehead_nebula ring_nebula eagle_nebula,True
 MiniLM + spelling + margin (app),can you show me the ring nebula please,typo,ring_nebula,,chat,ring_nebula,0.898,ring_nebula eagle_nebula orion_nebula,False
 MiniLM + spelling + margin (app),i want to visit uranus now,typo,uranus,,fly_to,uranus,0.873,uranus ariel miranda,True
 MiniLM + spelling + margin (app),take me to Titan,moon,titan,,fly_to,titan,1.0,titan titania triton,True
-MiniLM + spelling + margin (app),Europa,moon,europa,,fly_to,europa,1.0,europa jupiter earth,True
+MiniLM + spelling + margin (app),Europa,moon,europa,,fly_to,europa,1.0,europa earth uranus,True
 MiniLM + spelling + margin (app),the volcanic moon,moon,io,True,fly_to,io,1.0,io moon iapetus,True
 MiniLM + spelling + margin (app),fly to the death star moon,moon,mimas,True,fly_to,mimas,1.0,mimas moon enceladus,True
 MiniLM + spelling + margin (app),Jupiter's biggest moon,moon,ganymede,False,clarify,,0.678,ganymede titania,False
 MiniLM + spelling + margin (app),neptune's moon,moon,triton,False,fly_to,neptune,0.823,neptune triton moon,False
-MiniLM + spelling + margin (app),ganymeed,moon,ganymede,,fly_to,ganymede,0.913,ganymede miranda neptune,True
+MiniLM + spelling + margin (app),ganymeed,moon,ganymede,,fly_to,ganymede,0.875,ganymede miranda neptune,True
+MiniLM + spelling + margin (app),pluto,not_included,,,chat,,0.462,callisto moon mars,True
+MiniLM + spelling + margin (app),take me to pluto,not_included,,,chat,,0.462,callisto moon mars,True
+MiniLM + spelling + margin (app),ceres,not_included,,,chat,,0.462,pleiades beehive_cluster mars,True
+MiniLM + spelling + margin (app),eris,not_included,,,clarify,,0.6,deimos mars,True
+MiniLM + spelling + margin (app),charon,not_included,,,chat,,0.5,saturn oberon triton,True
+MiniLM + spelling + margin (app),andromeda,not_included,,,chat,,0.588,ganymede miranda earth,True
+MiniLM + spelling + margin (app),andromeda galaxy,not_included,,,clarify,,0.466,eagle_nebula ring_nebula,True
+MiniLM + spelling + margin (app),sirius,not_included,,,chat,,0.5,uranus pleiades deimos,True
+MiniLM + spelling + margin (app),betelgeuse,not_included,,,chat,,0.526,enceladus iapetus beehive_cluster,True
+MiniLM + spelling + margin (app),polaris,not_included,,,chat,,0.545,mars pleiades saturn,True
+MiniLM + spelling + margin (app),vega,not_included,,,chat,,0.5,venus rhea omega_centauri,True
+MiniLM + spelling + margin (app),halley's comet,not_included,,,clarify,,0.552,mercury callisto,True
+MiniLM + spelling + margin (app),the kuiper belt,not_included,,,clarify,,0.5,io europa,True
+MiniLM + spelling + margin (app),the asteroid belt,not_included,,,clarify,,0.556,ariel neptune,True
+MiniLM + spelling + margin (app),voyager 1,not_included,,,chat,,0.444,crab_nebula mimas eagle_nebula,True
+MiniLM + spelling + margin (app),black hole,not_included,,,clarify,,0.5,triton earth,True
+MiniLM + spelling + margin (app),milky way,not_included,,,clarify,,0.452,carina_nebula sun,True
+MiniLM + spelling + margin (app),proxima centauri,not_included,,,fly_to,omega_centauri,0.8,omega_centauri venus sun,False
+MiniLM + spelling + margin (app),hubble telescope,not_included,,,chat,,0.431,ring_nebula mercury earth,True
+MiniLM + spelling + margin (app),whirlpool galaxy,not_included,,,chat,,0.394,hercules_cluster omega_centauri ring_nebula,True

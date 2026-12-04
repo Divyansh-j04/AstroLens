@@ -97,6 +97,9 @@ def test_chat_rejects_unknown_object_and_empty_message():
         ("what is the meaning of life", "chat", None),
         ("take me to Titan", "fly_to", "titan"),  # moons added Nov 17
         ("the volcanic moon", "fly_to", "io"),
+        ("pluto", "chat", None),  # not in AstroLens: a single word is matched by spelling, never Neptune
+        ("take me to pluto", "chat", None),
+        ("the windy planet", "fly_to", "neptune"),  # a description still matches by meaning
     ],
 )
 def test_navigate(text, intent, object_id):

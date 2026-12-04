@@ -22,8 +22,8 @@
 "score": 1.0,
 "candidates": [
 "mercury",
-"neptune",
-"earth"
+"earth",
+"omega_centauri"
 ],
 "correct": true
 },
@@ -50,8 +50,8 @@
 "score": 1.0,
 "candidates": [
 "earth",
-"moon",
-"venus"
+"venus",
+"moon"
 ],
 "correct": true
 },
@@ -64,8 +64,8 @@
 "score": 1.0,
 "candidates": [
 "moon",
-"mimas",
-"triton"
+"oberon",
+"enceladus"
 ],
 "correct": true
 },
@@ -107,7 +107,7 @@
 "candidates": [
 "saturn",
 "mimas",
-"enceladus"
+"rhea"
 ],
 "correct": true
 },
@@ -288,8 +288,8 @@
 "score": 1.0,
 "candidates": [
 "orion_nebula",
-"beehive_cluster",
-"pleiades"
+"pleiades",
+"beehive_cluster"
 ],
 "correct": true
 },
@@ -481,8 +481,8 @@
 "score": 0.875,
 "candidates": [
 "pleiades",
-"beehive_cluster",
-"ganymede"
+"ganymede",
+"beehive_cluster"
 ],
 "correct": true
 },
@@ -579,8 +579,8 @@
 "score": 1.0,
 "candidates": [
 "europa",
-"jupiter",
-"earth"
+"earth",
+"uranus"
 ],
 "correct": true
 },
@@ -646,11 +646,285 @@
 "type": "moon",
 "intent": "fly_to",
 "object_id": "ganymede",
-"score": 0.887,
+"score": 0.875,
 "candidates": [
 "ganymede",
 "miranda",
 "neptune"
+],
+"correct": true
+},
+{
+"text": "pluto",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.462,
+"candidates": [
+"callisto",
+"moon",
+"mars"
+],
+"correct": true
+},
+{
+"text": "take me to pluto",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.462,
+"candidates": [
+"callisto",
+"moon",
+"mars"
+],
+"correct": true
+},
+{
+"text": "ceres",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.462,
+"candidates": [
+"pleiades",
+"beehive_cluster",
+"mars"
+],
+"correct": true
+},
+{
+"text": "eris",
+"expect": null,
+"type": "not_included",
+"intent": "clarify",
+"object_id": null,
+"score": 0.6,
+"candidates": [
+"deimos",
+"mars"
+],
+"correct": true
+},
+{
+"text": "charon",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.5,
+"candidates": [
+"saturn",
+"oberon",
+"triton"
+],
+"correct": true
+},
+{
+"text": "andromeda",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.588,
+"candidates": [
+"ganymede",
+"miranda",
+"earth"
+],
+"correct": true
+},
+{
+"text": "andromeda galaxy",
+"expect": null,
+"type": "not_included",
+"intent": "clarify",
+"object_id": null,
+"score": 0.457,
+"candidates": [
+"ring_nebula",
+"eagle_nebula"
+],
+"correct": true
+},
+{
+"text": "sirius",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.5,
+"candidates": [
+"uranus",
+"pleiades",
+"deimos"
+],
+"correct": true
+},
+{
+"text": "betelgeuse",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.526,
+"candidates": [
+"enceladus",
+"iapetus",
+"beehive_cluster"
+],
+"correct": true
+},
+{
+"text": "polaris",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.545,
+"candidates": [
+"mars",
+"pleiades",
+"saturn"
+],
+"correct": true
+},
+{
+"text": "vega",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.5,
+"candidates": [
+"venus",
+"rhea",
+"omega_centauri"
+],
+"correct": true
+},
+{
+"text": "halley's comet",
+"expect": null,
+"type": "not_included",
+"intent": "clarify",
+"object_id": null,
+"score": 0.552,
+"candidates": [
+"mercury",
+"callisto"
+],
+"correct": true
+},
+{
+"text": "the kuiper belt",
+"expect": null,
+"type": "not_included",
+"intent": "clarify",
+"object_id": null,
+"score": 0.5,
+"candidates": [
+"io",
+"europa"
+],
+"correct": true
+},
+{
+"text": "the asteroid belt",
+"expect": null,
+"type": "not_included",
+"intent": "clarify",
+"object_id": null,
+"score": 0.556,
+"candidates": [
+"ariel",
+"neptune"
+],
+"correct": true
+},
+{
+"text": "voyager 1",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.444,
+"candidates": [
+"crab_nebula",
+"ariel",
+"mimas"
+],
+"correct": true
+},
+{
+"text": "black hole",
+"expect": null,
+"type": "not_included",
+"intent": "clarify",
+"object_id": null,
+"score": 0.5,
+"candidates": [
+"triton",
+"earth"
+],
+"correct": true
+},
+{
+"text": "milky way",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.45,
+"candidates": [
+"carina_nebula",
+"sun",
+"venus"
+],
+"correct": true
+},
+{
+"text": "proxima centauri",
+"expect": null,
+"type": "not_included",
+"intent": "fly_to",
+"object_id": "omega_centauri",
+"score": 0.8,
+"candidates": [
+"omega_centauri",
+"venus",
+"sun"
+],
+"correct": false
+},
+{
+"text": "hubble telescope",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.425,
+"candidates": [
+"ring_nebula",
+"mercury",
+"earth"
+],
+"correct": true
+},
+{
+"text": "whirlpool galaxy",
+"expect": null,
+"type": "not_included",
+"intent": "chat",
+"object_id": null,
+"score": 0.387,
+"candidates": [
+"ring_nebula",
+"hercules_cluster",
+"omega_centauri"
 ],
 "correct": true
 }

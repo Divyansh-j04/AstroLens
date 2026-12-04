@@ -7,6 +7,7 @@
  *   3. Typed command "take me to the red planet" -> flies to Mars.
  *   4. Chat: the first suggested question for Mars -> an answer with numbered sources (Vercel function + Groq).
  *   5. Chat: an off-topic question -> refused.
+ *   5b. Typed "pluto" (not an AstroLens object) -> no flight; it is asked in the chat instead.
  *   6. Key check: every response the browser receives from the site is searched for GROQ_API_KEY from
  *      .env (the key itself is never printed or written). Also lists which /api/ addresses were called.
  * Uses 2 Groq requests. Photos come from ml/data/raw (not committed), as in check-phase3.mjs.
@@ -146,6 +147,14 @@ async function main() {
     await page.click('[data-testid=chat-send]')
     result.chat_off_topic = { question: offTopic, ...(await waitForAnswer(2)) }
     result.chat_off_topic.pass = result.chat_off_topic.refused
+
+    // 5b. A thing AstroLens lacks: "pluto" must not fly anywhere (it used to go to Neptune); it is asked in the chat.
+    const heading = () => page.locator('[data-testid=chat-panel] h2').first().innerText()
+    const before = await heading()
+    await page.fill('[data-testid=command-input]', 'pluto')
+    await page.click('[data-testid=command-go]')
+    result.command_not_included = { text: 'pluto', ...(await waitForAnswer(3)), chat_heading_before: before, chat_heading_after: await heading() }
+    result.command_not_included.pass = result.command_not_included.chat_heading_after === before && !/neptune/i.test(result.command_not_included.chat_heading_after)
   } finally {
     await browser.close()
   }
@@ -165,7 +174,7 @@ async function main() {
   }
   result.key_check.pass = scanned.length > 0 && result.key_check.responses_with_key.length === 0
   result.console_errors = consoleErrors.slice(0, 5)
-  const checks = ['photo_saturn', 'photo_cat', 'photo_person', 'command', 'chat', 'chat_off_topic', 'key_check']
+  const checks = ['photo_saturn', 'photo_cat', 'photo_person', 'command', 'chat', 'chat_off_topic', 'command_not_included', 'key_check']
   result.passed = `${checks.filter((c) => result[c]?.pass).length}/${checks.length}`
 
   await fs.writeFile(path.join(RESULTS, 'live_check.json'), JSON.stringify(result, null, 2) + '\n')

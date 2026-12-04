@@ -13,8 +13,9 @@
    contain the expected fact (`expect`), cite at least one source, cite the right document, and
    avoid refusing? For the 10 unanswerable ones: does it reply "I don't know from my sources."?
    Also the time for search and for the language model.
-3. Commands: the 40 phrases in ml/data/eval/commands.json, three settings: MiniLM only (the plan),
-   + spelling similarity, + spelling and the ambiguity margin (what the app uses).
+3. Commands: the 47 phrases in ml/data/eval/commands.json, three settings: MiniLM only (the plan),
+   + spelling similarity, + spelling and the ambiguity margin (what the app uses); plus 20 things
+   AstroLens does not have ("not_included", e.g. Pluto), which should not be flown to anything.
 
 Writes:
     ml/results/rag_eval.csv            one row per question (retrieval ranks, answer, checks, times)
@@ -41,7 +42,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 from app.nlp.chat import REFUSAL, ChatUnavailable, answer_question, model_name  # noqa: E402
-from app.nlp.navigator import ASK_THRESHOLD, FLY_THRESHOLD, MARGIN, navigate  # noqa: E402
+from app.nlp.navigator import (  # noqa: E402
+    ASK_THRESHOLD, FLY_THRESHOLD, MARGIN, SPELL_ASK_THRESHOLD, SPELL_FLY_THRESHOLD, navigate,
+)
 from app.nlp.retriever import search  # noqa: E402
 
 EVAL = ROOT / "ml" / "data" / "eval"
@@ -162,7 +165,9 @@ def main() -> None:
             w.writerows(rows)
 
     # ---- 3. Commands ----
-    phrases = json.loads((EVAL / "commands.json").read_text(encoding="utf-8"))["phrases"]
+    command_set = json.loads((EVAL / "commands.json").read_text(encoding="utf-8"))
+    phrases = command_set["phrases"]
+    not_included = command_set.get("not_included", [])  # things AstroLens lacks: correct = not flown anywhere
     variants = {"MiniLM only": dict(use_spelling=False, margin=0.0),
                 "MiniLM + spelling": dict(use_spelling=True, margin=0.0),
                 "MiniLM + spelling + margin (app)": dict(use_spelling=True, margin=MARGIN)}
@@ -180,6 +185,14 @@ def main() -> None:
             nav_rows.append({"setting": label, "text": p["text"], "type": p["type"], "expect": p["expect"],
                              "in_aliases": p.get("in_aliases", ""), "intent": r["intent"], "object_id": r["object_id"] or "",
                              "score": r["score"], "candidates": " ".join(c["id"] for c in r["candidates"]), "correct": ok})
+        outside = []
+        for p in not_included:
+            r = navigate(p["text"], obj_tuple, **kw)
+            outside.append(r["intent"])
+            nav_rows.append({"setting": label, "text": p["text"], "type": p["type"], "expect": "",
+                             "in_aliases": "", "intent": r["intent"], "object_id": r["object_id"] or "",
+                             "score": r["score"], "candidates": " ".join(c["id"] for c in r["candidates"]),
+                             "correct": r["intent"] != "fly_to"})
         commands[label] = {
             **{f"{t}_correct": sum(v) for t, v in per_type.items()},
             **{f"{t}_phrases": len(v) for t, v in per_type.items()},
@@ -187,6 +200,10 @@ def main() -> None:
             "phrases": len(phrases),
             "clarification_asked": asked,
             "median_ms": round(statistics.median(ms), 1),
+            "not_included_phrases": len(not_included),
+            "not_included_flown_somewhere": outside.count("fly_to"),
+            "not_included_asked": outside.count("clarify"),
+            "not_included_sent_to_chat": outside.count("chat"),
         }
     print("commands:", json.dumps(commands))
     with (RESULTS / "navigate_eval.csv").open("w", newline="", encoding="utf-8") as fh:
@@ -199,7 +216,8 @@ def main() -> None:
         "retrieval": retrieval,
         "answers": generation,
         "commands": commands,
-        "command_thresholds": {"fly": FLY_THRESHOLD, "ask": ASK_THRESHOLD, "margin": MARGIN},
+        "command_thresholds": {"fly": FLY_THRESHOLD, "ask": ASK_THRESHOLD, "margin": MARGIN,
+                               "single_word_spelling_fly": SPELL_FLY_THRESHOLD, "single_word_spelling_ask": SPELL_ASK_THRESHOLD},
         "refusal_text": REFUSAL,
         "note": "language model temperature 0.2, so answers can differ slightly between runs",
     }

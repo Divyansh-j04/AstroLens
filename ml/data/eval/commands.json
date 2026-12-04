@@ -255,5 +255,108 @@
       "expect": "ganymede",
       "type": "moon"
     }
+  ],
+  "_about_not_included": "20 well-known things AstroLens does not have (added Dec 5, 2026, after 'pluto' flew to Neptune). Correct = not flown anywhere (asking 'did you mean' or answering in the chat are both fine).",
+  "not_included": [
+    {
+      "text": "pluto",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "take me to pluto",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "ceres",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "eris",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "charon",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "andromeda",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "andromeda galaxy",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "sirius",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "betelgeuse",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "polaris",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "vega",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "halley's comet",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "the kuiper belt",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "the asteroid belt",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "voyager 1",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "black hole",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "milky way",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "proxima centauri",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "hubble telescope",
+      "expect": null,
+      "type": "not_included"
+    },
+    {
+      "text": "whirlpool galaxy",
+      "expect": null,
+      "type": "not_included"
+    }
   ]
 }
