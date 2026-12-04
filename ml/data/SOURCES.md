@@ -22,13 +22,13 @@ Notes:
 - Moon counts change as new moons are confirmed, so they are marked "as of 2026".
 - Card summaries are short paraphrases of the cited articles, written in plain language.
 
-**Moon textures (added Nov 17, 2026; real maps Dec 5, 2026).** `phobos.jpg` is the [Phobos Viking Mosaic](https://commons.wikimedia.org/wiki/File:Phobos_Viking_Mosaic_DLRcontrol_7200.jpg) (Planetary Data System / Phil Stooke, public domain). The other 15 moon maps were downloaded with `python ml/scripts/fetch_scene_images.py`, replacing the plain-colour placeholders. Voyager 2 imaged only the southern halves of Miranda, Ariel, Titania, Oberon and Triton, and the Europa map has small black edges: those unmapped areas are filled with the average colour of the mapped surface (a display choice, not data; `fill_unmapped` in that script).
+**Moon textures (added Nov 17, 2026; real maps Dec 5, 2026; sharper maps and fuller fills later on Dec 5).** `phobos.jpg` is the [Phobos Viking Mosaic](https://commons.wikimedia.org/wiki/File:Phobos_Viking_Mosaic_DLRcontrol_7200.jpg) (Planetary Data System / Phil Stooke, public domain). All 16 moon maps are downloaded with `python ml/scripts/fetch_scene_images.py` and stored at 2048 x 1024. Two display choices, not data, are made there: (1) Voyager 2 imaged only the southern halves of Miranda, Ariel, Titania, Oberon and Triton, so each unmapped area is filled with real surface from the other side of the globe (the mapped strip half a turn of longitude away, stretched to fit; the two are never in view together; `fill_unmapped`); (2) the Europa map is grey, so it is coloured along a ramp from reddish-brown to icy white, after NASA's realistic-colour mosaic PIA19048 (`colour_ramp`).
 
 | File | Commons source | Author | Licence |
 | --- | --- | --- | --- |
-| `deimos.jpg` | [Deimos color map.jpg](https://commons.wikimedia.org/wiki/File:Deimos_color_map.jpg) | Oleg-Pluton | CC BY-SA 3.0 |
+| `deimos.jpg` | [Deimos map by Askaniy.png](https://commons.wikimedia.org/wiki/File:Deimos_map_by_Askaniy.png) | Askaniy Anpilogov, John van Vliet | CC BY-SA 3.0 |
 | `io.jpg` | [Io from Galileo and Voyager missions.jpg](https://commons.wikimedia.org/wiki/File:Io_from_Galileo_and_Voyager_missions.jpg) (PIA09257); grid painted out, reprojected from equal-area to 2:1 and polar caps blended by `fetch_scene_images.py` | NASA/JPL/USGS | Public domain |
-| `europa.jpg` | [Europa Voyager GalileoSSI global mosaic.jpg](https://commons.wikimedia.org/wiki/File:Europa_Voyager_GalileoSSI_global_mosaic.jpg) | U.S. Geological Survey / Planetary Data System / Tammy Becker | Public domain |
+| `europa.jpg` | [Jupiter II-Europa map NASA JPL Voyager.jpg](https://commons.wikimedia.org/wiki/File:Jupiter_II-Europa_map_NASA_JPL_Voyager.jpg); coloured by `fetch_scene_images.py` (see above) | Caltech/JPL/USGS | Public domain |
 | `ganymede.jpg` | [Ganymede map by Askaniy.png](https://commons.wikimedia.org/wiki/File:Ganymede_map_by_Askaniy.png) | Askaniy Anpilogov, USGS, Björn Jónsson, NASA/JPL-Caltech/SwRI/MSSS/Brian Swift | CC BY-SA 3.0 |
 | `callisto.jpg` | [Callisto map by Askaniy.png](https://commons.wikimedia.org/wiki/File:Callisto_map_by_Askaniy.png) | Askaniy Anpilogov, John van Vliet | CC BY-SA 3.0 |
 | `titan.jpg` | [Titan map April 2011 full.png](https://commons.wikimedia.org/wiki/File:Titan_map_April_2011_full.png); recoloured to Titan's orange haze by `fetch_scene_images.py` (a display choice: the map is a near-infrared surface view, the eye sees the haze) | NASA | Public domain |
@@ -36,7 +36,7 @@ Notes:
 | `mimas.jpg` | [Map of Mimas colorized 2014-04 PIA18437.jpg](https://commons.wikimedia.org/wiki/File:Map_of_Mimas_colorized_2014-04_PIA18437.jpg) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute | Public domain |
 | `rhea.jpg` | [Rhea Color Map.jpg](https://commons.wikimedia.org/wiki/File:Rhea_Color_Map.jpg) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute | Public domain |
 | `iapetus.jpg` | [Iapetus Color Map.jpg](https://commons.wikimedia.org/wiki/File:Iapetus_Color_Map.jpg) | NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute | Public domain |
-| `miranda.jpg` | [Miranda map JPL USGS.jpg](https://commons.wikimedia.org/wiki/File:Miranda_map_JPL_USGS.jpg) | Caltech/JPL/USGS | Public domain |
+| `miranda.jpg` | [Miranda map.jpg](https://commons.wikimedia.org/wiki/File:Miranda_map.jpg) | NASA/Robin Gilbert | Public domain |
 | `ariel.jpg` | [Ariel map JPL USGS.jpg](https://commons.wikimedia.org/wiki/File:Ariel_map_JPL_USGS.jpg) | Caltech/JPL/USGS | Public domain |
 | `titania.jpg` | [Titania map JPL USGS.jpg](https://commons.wikimedia.org/wiki/File:Titania_map_JPL_USGS.jpg) | Caltech/JPL/USGS | Public domain |
 | `oberon.jpg` | [Oberon map JPL USGS.jpg](https://commons.wikimedia.org/wiki/File:Oberon_map_JPL_USGS.jpg) | Caltech/JPL/USGS | Public domain |

@@ -47,9 +47,9 @@ EXTRA_FILES = {"saturn_ring.png": "Solarsystemscope texture 2k saturn ring alpha
 # Global maps of the moons (equirectangular, about 2:1), chosen on Commons for a free licence.
 MOON_MAPS = {
     "phobos": "Phobos Viking Mosaic DLRcontrol 7200.jpg",
-    "deimos": "Deimos color map.jpg",
+    "deimos": "Deimos map by Askaniy.png",  # realistic grey; the older colour map is small and too brown
     "io": "Io from Galileo and Voyager missions.jpg",  # USGS mosaic PIA09257, see EQUAL_AREA
-    "europa": "Europa Voyager GalileoSSI global mosaic.jpg",
+    "europa": "Jupiter II-Europa map NASA JPL Voyager.jpg",  # seamless, grey; coloured by COLOUR_RAMP
     "ganymede": "Ganymede map by Askaniy.png",
     "callisto": "Callisto map by Askaniy.png",  # complete; the Voyager map has large blank areas
     "titan": "Titan map April 2011 full.png",
@@ -57,20 +57,30 @@ MOON_MAPS = {
     "mimas": "Map of Mimas colorized 2014-04 PIA18437.jpg",
     "rhea": "Rhea Color Map.jpg",
     "iapetus": "Iapetus Color Map.jpg",
-    "miranda": "Miranda map JPL USGS.jpg",
+    "miranda": "Miranda map.jpg",  # sharper mosaic of the same Voyager 2 images
     "ariel": "Ariel map JPL USGS.jpg",
     "titania": "Titania map JPL USGS.jpg",
     "oberon": "Oberon map JPL USGS.jpg",
     "triton": "Triton map no grid.jpg",
 }
+MOON_SIZE = (2048, 1024)  # every moon map is stored at this size
+MOON_DOWNLOAD_WIDTH = 2560  # a width Commons keeps ready-made thumbnails for; smaller files come at full size
 # Maps with areas no spacecraft has imaged, stored as black: Voyager 2 saw only the southern halves of the
-# Uranian moons and Triton, and the Europa map has black edges. These areas are filled with the
-# average colour of the mapped surface (a display choice, not data), so the spheres do not look cut in half.
-FILL_UNMAPPED = {"europa", "miranda", "ariel", "titania", "oberon", "triton"}
+# Uranian moons and Triton. Each unmapped point is filled with the surface at the opposite point of the globe
+# (which is in the mapped half), so the sphere does not look cut in half; the two are never in view together.
+# Where the opposite point is unmapped too, the average colour of the surface is used. A display choice, not data.
+FILL_UNMAPPED = {"miranda", "ariel", "titania", "oberon", "triton"}
 UNMAPPED_BELOW = 10  # brightness (0-255) of the black "no data" areas
+EDGE_TRIM = 14  # pixels of the ragged data edge dropped before filling
+SOURCE_SKIP = 0.08  # share of the map height skipped past the data's edge on the side the fill is taken from
+FEATHER = 8  # pixels over which the fill blends into the data
+SEAM = 2  # columns at the left and right edges blended together (some maps draw a line there)
 # Titan's map shows its surface (Cassini radar and infrared), which is hidden from the eye by an orange haze.
 # The scene shows it as seen: the haze colour, with a faint trace of the surface (a display choice).
 HAZE = {"titan": ((210, 154, 69), 0.15)}  # colour, share of surface detail kept
+# Grey maps given the moon's colour as seen: each brightness is mapped along a ramp of colours (dark to bright).
+# Europa is icy cream with reddish-brown lines and chaos regions (as in NASA's realistic-colour mosaic PIA19048).
+COLOUR_RAMP = {"europa": [(0.0, (120, 82, 58)), (0.35, (180, 148, 120)), (0.65, (228, 222, 210)), (1.0, (250, 250, 247))]}
 # Maps in an equal-area cylindrical projection (width = pi x height, centred on 180 degrees) with a 30-degree
 # grid drawn on: the grid is painted out and the map reprojected to the 2:1 layout the spheres use, centred
 # on 0 degrees like the other maps. Io's USGS mosaic is sharper and seamless, so it is worth the extra step.
@@ -144,23 +154,50 @@ def download(url: str, dst: Path) -> int:
 
 
 def fill_unmapped(path: Path) -> float:
-    """Fill the map's black no-data areas with the mapped surface's average colour plus faint mottling,
-    blended over a few pixels. Small dark spots (e.g. Io's volcanoes) are kept: only areas that stay mostly
-    black after a blur are filled. Returns the share of the map that was filled."""
-    img = Image.open(path).convert("RGB")
-    rgb = np.asarray(img, dtype=np.float32)
+    """Fill the map's black no-data areas (Voyager 2 saw only the southern halves) with real surface from the
+    other side of the globe. In each column the unmapped strip, from the north pole down to where the data starts,
+    is filled with the mapped strip half a turn of longitude away, from the south pole up to a little before
+    its data ends, stretched to fit. So each point shows terrain near its opposite point, which is never in view at the
+    same time, and the fill meets the data with no gap. Leftover holes get the surface's average colour.
+    A few pixels of the ragged data edge are dropped first. Returns the share of the map that was filled."""
+    rgb = np.asarray(Image.open(path).convert("RGB"), dtype=np.float32)
+    h, w = rgb.shape[:2]
+    rgb[:, :SEAM] = rgb[:, w - SEAM :] = (rgb[:, SEAM : SEAM + 1] + rgb[:, w - SEAM - 1 : w - SEAM]) / 2  # wrap seam
     black = Image.fromarray(((rgb.mean(2) < UNMAPPED_BELOW) * 255).astype(np.uint8))
-    area = np.asarray(black.filter(ImageFilter.GaussianBlur(4)), dtype=np.float32) > 127  # drops small specks
-    if not area.any():
+    blank = np.asarray(black.filter(ImageFilter.GaussianBlur(4)), dtype=np.float32) > 127  # drops small specks
+    if not blank[0].any():
         return 0.0
-    weight = np.asarray(Image.fromarray((area * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6)),
+    # Only the blank strip from the north pole down is unmapped (plus a few rows of its ragged edge);
+    # dark spots inside the data, such as crater floors, stay as they are.
+    edge = np.where(blank[0], np.where(blank.all(0), h, (~blank).argmax(0)), 0)  # first data row in each column
+    rows = np.arange(h, dtype=np.float32)[:, None]
+    area = rows < np.where(edge > 0, np.minimum(edge + EDGE_TRIM, h), 0)
+    # black no-data specks left along the ragged edge (too small to survive the blur above)
+    specks = (np.asarray(black) > 0) & (rows < np.where(edge > 0, edge + 4 * EDGE_TRIM, 0))
+    area |= np.asarray(Image.fromarray((specks * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+    mean = rgb[~area].mean(0)
+
+    # where the data starts in each column, smoothed round the globe, then the stretched source rows
+    start = area.sum(0).astype(np.float32)
+    kernel = np.ones(w // 64) / (w // 64)
+    start = np.convolve(np.concatenate([start[-len(kernel):], start, start[:len(kernel)]]), kernel, "same")[len(kernel):-len(kernel)]
+    opposite = (np.arange(w) + w // 2) % w
+    # first row used on the other side: past the strip by the data's edge, which Voyager saw near the limb (smeared)
+    first = np.minimum(start[opposite] + round(SOURCE_SKIP * h), h - 1)
+    below_edge = np.minimum(rows, start)  # just below the data's edge (the blend zone): the other side's edge
+    source = (h - 1) - below_edge * ((h - 1) - first) / np.maximum(start, 1)  # north pole -> south pole, edge -> edge
+    top = np.clip(np.floor(source).astype(int), 0, h - 1)
+    below = np.minimum(top + 1, h - 1)
+    f = (source - top)[..., None]
+    cols = np.broadcast_to(opposite, (h, w))
+    fill = rgb[top, cols] * (1 - f) + rgb[below, cols] * f
+    hole = area[top, cols]  # the other side is unmapped there too
+    fill[hole] = mean
+
+    weight = np.asarray(Image.fromarray((area * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(FEATHER)),
                         dtype=np.float32)[..., None] / 255
     weight = np.maximum(weight, area[..., None])  # fully filled inside, blended only at the edge
-    mean = rgb[~area & (rgb.mean(2) >= UNMAPPED_BELOW)].mean(0)
-    noise = np.random.default_rng(0).normal(128, 40, rgb.shape[:2]).clip(0, 255).astype(np.uint8)  # same every run
-    noise = Image.fromarray(noise).filter(ImageFilter.GaussianBlur(3))
-    mottle = (np.asarray(noise, dtype=np.float32)[..., None] - 128) / 128 * 0.25 * mean  # a few percent, after the blur
-    out = rgb * (1 - weight) + (mean + mottle) * weight
+    out = rgb * (1 - weight) + fill * weight
     Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(path, "JPEG", quality=85)
     return float(area.mean())
 
@@ -211,7 +248,27 @@ def equal_area_to_equirect(path: Path) -> None:
         weight = np.clip((deg - POLAR_FADE[0]) / (POLAR_FADE[1] - POLAR_FADE[0]), 0, 1) * side
         weight = (weight * weight * (3 - 2 * weight))[:, None, None]  # smoothstep
         out = out * (1 - weight) + mean * weight
-    Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(path, "JPEG", quality=88)
+    Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(path, "JPEG", quality=85)
+
+
+def resize_map(path: Path) -> None:
+    """Store a moon map at MOON_SIZE."""
+    with Image.open(path) as img:
+        if img.size == MOON_SIZE:
+            return
+        img = img.convert("RGB").resize(MOON_SIZE, Image.LANCZOS)
+    img.save(path, "JPEG", quality=85)
+
+
+def colour_ramp(path: Path, stops: list[tuple[float, tuple[int, int, int]]]) -> None:
+    """Colour a grey map: each brightness (stretched to 0-1 between the 1st and 99th percentile) is mapped
+    along the colour stops."""
+    grey = np.asarray(Image.open(path).convert("L"), dtype=np.float32)
+    low, high = np.percentile(grey, [1, 99])
+    level = np.clip((grey - low) / max(high - low, 1.0), 0, 1)
+    at = [s[0] for s in stops]
+    out = np.stack([np.interp(level, at, [s[1][c] for s in stops]) for c in range(3)], axis=-1)
+    Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(path, "JPEG", quality=85)
 
 
 def add_haze(path: Path, colour: tuple[int, int, int], detail: float) -> None:
@@ -239,7 +296,7 @@ def main() -> None:
     jobs: list[tuple[str, str, int]] = []  # (output file, Commons file title, width)
     for obj in objects:
         if obj["id"] in MOON_MAPS:
-            jobs.append((f"{obj['id']}.jpg", MOON_MAPS[obj["id"]], MAP_WIDTH.get(obj["id"], PLANET_WIDTH)))
+            jobs.append((f"{obj['id']}.jpg", MOON_MAPS[obj["id"]], MAP_WIDTH.get(obj["id"], MOON_DOWNLOAD_WIDTH)))
         elif obj["scene_mode"] == "solar_system":
             name = TEXTURE_NAME.get(obj["id"], obj["id"])
             jobs.append((f"{obj['id']}.jpg", f"Solarsystemscope texture 2k {name}.jpg", PLANET_WIDTH))
@@ -255,13 +312,19 @@ def main() -> None:
             size = (OUT_DIR / out_name).stat().st_size  # downloaded by an earlier, interrupted run
         else:
             size = download(info["thumb"], OUT_DIR / out_name)
-            if out_name.removesuffix(".jpg") in FILL_UNMAPPED:
+            body = out_name.removesuffix(".jpg")
+            if body in EQUAL_AREA:
+                equal_area_to_equirect(OUT_DIR / out_name)
+            if body in MOON_MAPS:
+                resize_map(OUT_DIR / out_name)
+            if body in FILL_UNMAPPED:
                 filled = fill_unmapped(OUT_DIR / out_name)
                 print(f"  {out_name}: filled {filled:.0%} of the map (no data)", file=sys.stderr)
-            if out_name.removesuffix(".jpg") in EQUAL_AREA:
-                equal_area_to_equirect(OUT_DIR / out_name)
-            if out_name.removesuffix(".jpg") in HAZE:
-                add_haze(OUT_DIR / out_name, *HAZE[out_name.removesuffix(".jpg")])
+            if body in COLOUR_RAMP:
+                colour_ramp(OUT_DIR / out_name, COLOUR_RAMP[body])
+            if body in HAZE:
+                add_haze(OUT_DIR / out_name, *HAZE[body])
+            size = (OUT_DIR / out_name).stat().st_size
         print(f"{out_name:<24} {size / 1024:7.0f} KB  {info['licence']:<14} {title}", file=sys.stderr)
         rows.append(f"| `{out_name}` | [{title}]({info['page']}) | {info['author']} | {info['licence']} |")
         time.sleep(8 if only else 2)  # be polite to Wikimedia
