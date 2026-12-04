@@ -22,12 +22,12 @@ Notes:
 - Moon counts change as new moons are confirmed, so they are marked "as of 2026".
 - Card summaries are short paraphrases of the cited articles, written in plain language.
 
-**Moon textures (added Nov 17, 2026; real maps Dec 5, 2026).** `phobos.jpg` is the [Phobos Viking Mosaic](https://commons.wikimedia.org/wiki/File:Phobos_Viking_Mosaic_DLRcontrol_7200.jpg) (Planetary Data System / Phil Stooke, public domain). The other 15 moon maps were downloaded with `python ml/scripts/fetch_scene_images.py`, replacing the plain-colour placeholders. Voyager 2 imaged only the southern halves of Miranda, Ariel, Titania, Oberon and Triton, and the Io and Europa maps have small black edges: those unmapped areas are filled with the average colour of the mapped surface (a display choice, not data; `fill_unmapped` in that script).
+**Moon textures (added Nov 17, 2026; real maps Dec 5, 2026).** `phobos.jpg` is the [Phobos Viking Mosaic](https://commons.wikimedia.org/wiki/File:Phobos_Viking_Mosaic_DLRcontrol_7200.jpg) (Planetary Data System / Phil Stooke, public domain). The other 15 moon maps were downloaded with `python ml/scripts/fetch_scene_images.py`, replacing the plain-colour placeholders. Voyager 2 imaged only the southern halves of Miranda, Ariel, Titania, Oberon and Triton, and the Europa map has small black edges: those unmapped areas are filled with the average colour of the mapped surface (a display choice, not data; `fill_unmapped` in that script).
 
 | File | Commons source | Author | Licence |
 | --- | --- | --- | --- |
 | `deimos.jpg` | [Deimos color map.jpg](https://commons.wikimedia.org/wiki/File:Deimos_color_map.jpg) | Oleg-Pluton | CC BY-SA 3.0 |
-| `io.jpg` | [Io modest scale map Io SSI-only color SIMP0 med.cub.jpg](https://commons.wikimedia.org/wiki/File:Io_modest_scale_map_Io_SSI-only_color_SIMP0_med.cub.jpg) | USGS Astrogeology Science Center | Public domain |
+| `io.jpg` | [Io from Galileo and Voyager missions.jpg](https://commons.wikimedia.org/wiki/File:Io_from_Galileo_and_Voyager_missions.jpg) (PIA09257); grid painted out, reprojected from equal-area to 2:1 and polar caps blended by `fetch_scene_images.py` | NASA/JPL/USGS | Public domain |
 | `europa.jpg` | [Europa Voyager GalileoSSI global mosaic.jpg](https://commons.wikimedia.org/wiki/File:Europa_Voyager_GalileoSSI_global_mosaic.jpg) | U.S. Geological Survey / Planetary Data System / Tammy Becker | Public domain |
 | `ganymede.jpg` | [Ganymede map by Askaniy.png](https://commons.wikimedia.org/wiki/File:Ganymede_map_by_Askaniy.png) | Askaniy Anpilogov, USGS, Björn Jónsson, NASA/JPL-Caltech/SwRI/MSSS/Brian Swift | CC BY-SA 3.0 |
 | `callisto.jpg` | [Callisto map by Askaniy.png](https://commons.wikimedia.org/wiki/File:Callisto_map_by_Askaniy.png) | Askaniy Anpilogov, John van Vliet | CC BY-SA 3.0 |

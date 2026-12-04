@@ -2,41 +2,41 @@
   "script": "frontend/scripts/check-live.mjs",
   "site": "https://astrolens-rho.vercel.app",
   "checked": "2026-12-04",
-  "page_load_ms": 3663,
+  "page_load_ms": 3776,
   "photo_saturn": {
     "card": "Saturn",
-    "first_upload_to_card_ms": 4482,
+    "first_upload_to_card_ms": 6202,
     "pass": true
   },
   "photo_person": {
     "classifier_alone_said": "jupiter 0.4974",
     "face_message_shown": true,
     "stayed_unknown": true,
-    "ms": 126,
+    "ms": 286,
     "pass": true
   },
   "photo_cat": {
     "unknown_shown": true,
-    "ms": 117,
+    "ms": 204,
     "pass": true
   },
   "command": {
     "text": "take me to the red planet",
     "card": "Mars",
-    "ms_to_card": 4289,
+    "ms_to_card": 4873,
     "pass": true
   },
   "chat": {
     "question": "Why is Mars red?",
-    "ms": 5791,
-    "answer": "Mars looks red because iron in its rocks and dust oxidizes, or rusts, giving the surface a reddish hue. The iron minerals in the Martian soil and dust are exposed to the thin atmosphere, so they turn red and make the planet appear mostly red from afar. 13",
+    "ms": 5640,
+    "answer": "Mars looks red because iron in its rocks and dust oxidizes, or rusts, giving the surface a reddish hue. The iron minerals in the Martian dirt and dust spread through the thin atmosphere, making the planet appear mostly red from afar. 13",
     "refused": false,
     "sources": 2,
     "pass": true
   },
   "chat_off_topic": {
     "question": "Who won the 2022 football World Cup?",
-    "ms": 1358,
+    "ms": 1305,
     "answer": "I don't know from my sources.",
     "refused": true,
     "sources": 0,
@@ -44,7 +44,7 @@
   },
   "command_not_included": {
     "text": "pluto",
-    "ms": 1456,
+    "ms": 1320,
     "answer": "I don't know from my sources.",
     "refused": true,
     "sources": 0,
@@ -54,7 +54,7 @@
   },
   "key_check": {
     "responses_scanned": 63,
-    "megabytes_scanned": 65.8,
+    "megabytes_scanned": 66.2,
     "responses_with_key": [],
     "downloaded_separately": [
       "/models/classifier.onnx",

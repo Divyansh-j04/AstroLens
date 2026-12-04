@@ -16,6 +16,7 @@ Usage (from the project root):
 
 import io
 import json
+import math
 import re
 import sys
 import time
@@ -47,7 +48,7 @@ EXTRA_FILES = {"saturn_ring.png": "Solarsystemscope texture 2k saturn ring alpha
 MOON_MAPS = {
     "phobos": "Phobos Viking Mosaic DLRcontrol 7200.jpg",
     "deimos": "Deimos color map.jpg",
-    "io": "Io modest scale map Io SSI-only color SIMP0 med.cub.jpg",
+    "io": "Io from Galileo and Voyager missions.jpg",  # USGS mosaic PIA09257, see EQUAL_AREA
     "europa": "Europa Voyager GalileoSSI global mosaic.jpg",
     "ganymede": "Ganymede map by Askaniy.png",
     "callisto": "Callisto map by Askaniy.png",  # complete; the Voyager map has large blank areas
@@ -63,13 +64,20 @@ MOON_MAPS = {
     "triton": "Triton map no grid.jpg",
 }
 # Maps with areas no spacecraft has imaged, stored as black: Voyager 2 saw only the southern halves of the
-# Uranian moons and Triton, and the Io and Europa maps have black edges. These areas are filled with the
+# Uranian moons and Triton, and the Europa map has black edges. These areas are filled with the
 # average colour of the mapped surface (a display choice, not data), so the spheres do not look cut in half.
-FILL_UNMAPPED = {"io", "europa", "miranda", "ariel", "titania", "oberon", "triton"}
+FILL_UNMAPPED = {"europa", "miranda", "ariel", "titania", "oberon", "triton"}
 UNMAPPED_BELOW = 10  # brightness (0-255) of the black "no data" areas
 # Titan's map shows its surface (Cassini radar and infrared), which is hidden from the eye by an orange haze.
 # The scene shows it as seen: the haze colour, with a faint trace of the surface (a display choice).
 HAZE = {"titan": ((210, 154, 69), 0.15)}  # colour, share of surface detail kept
+# Maps in an equal-area cylindrical projection (width = pi x height, centred on 180 degrees) with a 30-degree
+# grid drawn on: the grid is painted out and the map reprojected to the 2:1 layout the spheres use, centred
+# on 0 degrees like the other maps. Io's USGS mosaic is sharper and seamless, so it is worth the extra step.
+EQUAL_AREA = {"io"}
+MAP_WIDTH = {"io": 3840}  # download width; the largest Commons serves for this file
+EQUAL_AREA_OUT = (2048, 1024)
+POLAR_FADE = (76, 84)  # latitudes (degrees) where the blend into a plain polar cap starts and ends
 
 
 def fetch(url: str) -> bytes:
@@ -157,6 +165,55 @@ def fill_unmapped(path: Path) -> float:
     return float(area.mean())
 
 
+def paint_out_grid(rgb: np.ndarray) -> np.ndarray:
+    """Replace the equal-area map's 30-degree grid lines (and its edge border) with a blend of the pixels
+    either side. Line positions follow from the projection: x every 30 degrees of longitude, y = sin(latitude)."""
+    out = rgb.copy()
+    h, w = out.shape[:2]
+
+    def blend(index, lo: int, hi: int, size: int) -> None:  # lines lo..hi; columns wrap round the seam
+        before, after = index((lo - 1) % size).copy(), index((hi + 1) % size).copy()
+        for i, k in enumerate(range(lo, hi + 1), 1):
+            index(k % size)[...] = before + (after - before) * i / (hi - lo + 2)
+
+    for k in range(12):
+        x = round(k * w / 12)
+        reach = 6 if k == 0 else 3  # the border at the left and right edges is wider
+        blend(lambda c: out[:, c], x - reach, x + reach, w)
+    for lat in (60, 30, 0, -30, -60):
+        y = round((1 - math.sin(math.radians(lat))) / 2 * h)
+        blend(lambda r: out[r], y - 3, y + 3, h)
+    out[:5] = out[5]  # top and bottom border rows: copy the nearest clean row
+    out[h - 5 :] = out[h - 6]
+    return out
+
+
+def equal_area_to_equirect(path: Path) -> None:
+    """Paint out the grid, then reproject an equal-area map (y = sin latitude) to equirectangular
+    (y = latitude) and centre it on 0 degrees longitude."""
+    rgb = paint_out_grid(np.asarray(Image.open(path).convert("RGB"), dtype=np.float32))
+    width, height = EQUAL_AREA_OUT
+    rgb = np.asarray(Image.fromarray(rgb.clip(0, 255).astype(np.uint8)).resize((width, rgb.shape[0]), Image.LANCZOS),
+                     dtype=np.float32)
+    lat = np.radians(90 - (np.arange(height) + 0.5) * 180 / height)
+    y = ((1 - np.sin(lat)) / 2 * rgb.shape[0] - 0.5).clip(0, rgb.shape[0] - 1)
+    top = np.floor(y).astype(int)
+    below = np.minimum(top + 1, rgb.shape[0] - 1)
+    f = (y - top)[:, None, None]
+    out = np.roll(rgb[top] * (1 - f) + rgb[below] * f, width // 2, axis=1)  # centred on 180 -> centred on 0
+    # Near the poles the equal-area map has only a few rows, which stretch into streaks: from POLAR_FADE
+    # degrees on, blend into the average colour of the band just below (a display choice, as in fill_unmapped).
+    deg = np.degrees(np.abs(lat))
+    for north in (True, False):
+        side = (lat > 0) == north
+        band = side & (deg > POLAR_FADE[0] - 6) & (deg < POLAR_FADE[0])
+        mean = out[band].reshape(-1, 3).mean(0)
+        weight = np.clip((deg - POLAR_FADE[0]) / (POLAR_FADE[1] - POLAR_FADE[0]), 0, 1) * side
+        weight = (weight * weight * (3 - 2 * weight))[:, None, None]  # smoothstep
+        out = out * (1 - weight) + mean * weight
+    Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(path, "JPEG", quality=88)
+
+
 def add_haze(path: Path, colour: tuple[int, int, int], detail: float) -> None:
     """Paint the map in the haze colour, keeping `detail` of the surface's brightness variation."""
     grey = np.asarray(Image.open(path).convert("L"), dtype=np.float32) / 255
@@ -182,7 +239,7 @@ def main() -> None:
     jobs: list[tuple[str, str, int]] = []  # (output file, Commons file title, width)
     for obj in objects:
         if obj["id"] in MOON_MAPS:
-            jobs.append((f"{obj['id']}.jpg", MOON_MAPS[obj["id"]], PLANET_WIDTH))
+            jobs.append((f"{obj['id']}.jpg", MOON_MAPS[obj["id"]], MAP_WIDTH.get(obj["id"], PLANET_WIDTH)))
         elif obj["scene_mode"] == "solar_system":
             name = TEXTURE_NAME.get(obj["id"], obj["id"])
             jobs.append((f"{obj['id']}.jpg", f"Solarsystemscope texture 2k {name}.jpg", PLANET_WIDTH))
@@ -201,6 +258,8 @@ def main() -> None:
             if out_name.removesuffix(".jpg") in FILL_UNMAPPED:
                 filled = fill_unmapped(OUT_DIR / out_name)
                 print(f"  {out_name}: filled {filled:.0%} of the map (no data)", file=sys.stderr)
+            if out_name.removesuffix(".jpg") in EQUAL_AREA:
+                equal_area_to_equirect(OUT_DIR / out_name)
             if out_name.removesuffix(".jpg") in HAZE:
                 add_haze(OUT_DIR / out_name, *HAZE[out_name.removesuffix(".jpg")])
         print(f"{out_name:<24} {size / 1024:7.0f} KB  {info['licence']:<14} {title}", file=sys.stderr)

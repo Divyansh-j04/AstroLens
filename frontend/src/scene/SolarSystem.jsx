@@ -8,6 +8,7 @@ import { POSITIONS, RING_INNER, RING_OUTER, displayRadius, orbitRadius } from '.
 import { fade } from './fade'
 import { glowTexture } from './glow'
 import ObjectLabel from './ObjectLabel'
+import { occluders } from './occluders'
 import { RADIUS_AU, TRUE_AU, orbitSeparation, toRender, trueOrbitAU, unitsPerAU, view } from './universe'
 
 // "True distances" view: bodies keep at least this many pixels of radius so they stay visible,
@@ -90,7 +91,11 @@ function Body({ obj, texture, ringTexture }) {
   return (
     <group ref={group} position={POSITIONS[obj.id]}>
       <mesh
-        ref={spin}
+        ref={(m) => {
+          spin.current = m
+          if (m) occluders.set(obj.id, m)
+          else occluders.delete(obj.id)
+        }}
         onClick={(e) => {
           if (!active()) return
           e.stopPropagation()

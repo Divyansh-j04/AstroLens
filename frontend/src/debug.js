@@ -7,10 +7,11 @@ import { layout } from './scene/layout'
 import { fade } from './scene/fade'
 import { warp } from './scene/warp'
 import { view } from './scene/universe'
+import { occluders } from './scene/occluders'
 
 export const debug = {}
 
 if (import.meta.env.DEV) {
-  Object.assign(debug, { store: useStore, objects: OBJECTS, positions: POSITIONS, truePositions: TRUE_POSITIONS, currentPosition, layout, homeViews: HOME_VIEWS, objectView, equatorialToScene, fade, warp, view })
+  Object.assign(debug, { store: useStore, objects: OBJECTS, positions: POSITIONS, truePositions: TRUE_POSITIONS, currentPosition, layout, homeViews: HOME_VIEWS, objectView, equatorialToScene, fade, warp, view, occluders })
   window.astrolens = debug
 }
