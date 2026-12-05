@@ -20,6 +20,22 @@ class Ring(BaseModel):
     width_km: float = Field(gt=0)
 
 
+class OrbitElements(BaseModel):
+    """A planet's orbit from JPL's "Approximate Positions of the Planets" (Table 1, good for 1800-2050).
+
+    Each field is [value at J2000, change per Julian century]. Angles in degrees, against the ecliptic and
+    equinox of J2000: i inclination, L mean longitude, peri longitude of perihelion, node longitude of the
+    ascending node. Earth's entry is the Earth-Moon barycentre.
+    """
+
+    a: tuple[float, float]  # semi-major axis, AU
+    e: tuple[float, float]  # eccentricity
+    i_deg: tuple[float, float]
+    L_deg: tuple[float, float]
+    peri_deg: tuple[float, float]
+    node_deg: tuple[float, float]
+
+
 class SpaceObject(BaseModel):
     """One of the 20 objects AstroLens knows about."""
 
@@ -40,6 +56,7 @@ class SpaceObject(BaseModel):
     # Solar-system bodies: size and orbit (the Moon orbits Earth, so it uses parent + orbit_km)
     radius_km: float | None = Field(default=None, gt=0)
     orbit_au: float | None = Field(default=None, ge=0)
+    orbit_elements: OrbitElements | None = None  # planets only: where they are on any date
     parent: str | None = None
     orbit_km: float | None = Field(default=None, gt=0)
     # Spin (IAU WGCCRE 2015): the Sun and planets give their north pole's direction on the sky (J2000) and

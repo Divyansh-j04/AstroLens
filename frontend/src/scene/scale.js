@@ -5,14 +5,17 @@
  * objects.json. This file only decides how to squeeze those numbers onto one screen,
  * which is why the page says "not to scale".
  *
- * Axes: three.js treats y as "up". We put the celestial north pole on +y and
- * right ascension 0h on +x, the same frame as the HYG star file.
+ * Axes: three.js treats y as "up". The scene's flat plane is the ecliptic (the plane of Earth's orbit,
+ * where the planets are): +y is ecliptic north and +x the March equinox direction (RA 0h), which the
+ * ecliptic and the celestial equator share. Stars and deep-sky objects (RA and Dec, on the celestial
+ * equator) are turned by the 23.4 degree tilt between the two, so the planets line up with the zodiac.
  */
 import { OBJECTS, OBJECTS_BY_ID } from '../objects'
 import { layout } from './layout'
+import { equatorialToScene, heliocentric } from './ephemeris'
 
 const DEG = Math.PI / 180
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)) // spreads planets round the Sun so none line up
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)) // spreads a planet's moons round it so none line up
 
 // Solar-system mode (square-root compression of sizes and distances)
 export const SUN_RADIUS = 3 // the Sun is shrunk the most, so it does not swallow Mercury
@@ -52,12 +55,11 @@ export function homeView(mode) {
   }
 }
 
-/** Equatorial x, y, z (x to RA 0h, y to RA 6h, z to the north pole) to scene x, y, z (y up). */
-export function equatorialToScene(x, y, z) {
-  return [x, z, -y]
-}
+// Equatorial (RA/Dec) x, y, z to scene x, y, z, turned by the 23.4 degree tilt: see ephemeris.js.
+export { equatorialToScene }
 
-const OBLIQUITY = 23.4392911 * DEG // tilt of Earth's equator to the ecliptic (J2000, IAU)
+/** The celestial north pole (near Polaris) in scene axes: 23.4 degrees from scene up. */
+export const CELESTIAL_NORTH = equatorialToScene(0, 0, 1)
 
 /**
  * Direction of a body's spin axis in scene axes, with the Solar System's flat plane taken as the
@@ -68,12 +70,9 @@ const OBLIQUITY = 23.4392911 * DEG // tilt of Earth's equator to the ecliptic (J
 export function spinAxis(obj) {
   const ra = obj.pole_ra_deg * DEG
   const dec = obj.pole_dec_deg * DEG
-  const [x, y, z] = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)]
-  // equatorial -> ecliptic: turn about the x axis (the March equinox direction) by the obliquity
-  const ye = y * Math.cos(OBLIQUITY) + z * Math.sin(OBLIQUITY)
-  const ze = -y * Math.sin(OBLIQUITY) + z * Math.cos(OBLIQUITY)
+  const axis = equatorialToScene(Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec))
   const sign = obj.rotation_hours < 0 ? -1 : 1
-  return [sign * x, sign * ze, -sign * ye]
+  return axis.map((v) => sign * v)
 }
 
 /** Right ascension and declination (degrees) plus a distance to scene x, y, z. */
@@ -114,18 +113,19 @@ export function orbitRadius(obj) {
   return ORBIT_START + ORBIT_PER_SQRT_AU * Math.sqrt(obj.orbit_au)
 }
 
-const SUN_ORBITERS = OBJECTS.filter((o) => o.scene_mode === 'solar_system' && o.orbit_au > 0).sort(
-  (a, b) => a.orbit_au - b.orbit_au,
-)
-
-/** Angle (radians) of a planet round the Sun, or of a moon round its planet; shared with universe.js. */
+/**
+ * Angle (radians) of a planet round the Sun, or of a moon round its planet; shared with universe.js.
+ * A planet's angle is its real ecliptic longitude when the page loaded (ephemeris.js), measured from
+ * the March equinox direction (+x) counter-clockwise seen from ecliptic north (+y).
+ */
 export function orbitAngle(obj) {
   if (obj.parent) {
     // a planet's moons are spread round it by the golden angle, nearest first (one moon: MOON_ANGLE)
     const siblings = OBJECTS.filter((o) => o.parent === obj.parent).sort((a, b) => a.orbit_km - b.orbit_km)
     return MOON_ANGLE + siblings.indexOf(obj) * GOLDEN_ANGLE
   }
-  return (SUN_ORBITERS.indexOf(obj) + 1) * GOLDEN_ANGLE
+  const [x, y] = heliocentric(obj)
+  return Math.atan2(y, x)
 }
 
 function solarPosition(obj) {

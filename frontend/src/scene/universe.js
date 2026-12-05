@@ -12,6 +12,7 @@
 import * as THREE from 'three'
 import { OBJECTS, OBJECTS_BY_ID } from '../objects'
 import { SPRITE_SIZE, orbitAngle, skyToScene } from './scale'
+import { eclipticToScene, heliocentric } from './ephemeris'
 
 export const AU_KM = 149597870.7
 export const AU_PER_LY = 63241.077
@@ -28,15 +29,14 @@ export const view = {
   labelHidden: {}, // object id -> true when its name would pile up on what it orbits (the body still shows)
 }
 
-/** Real position of every object in AU (scene axes). Planets and moons keep the display layout's
- * angles round the Sun and their planet; only the distances are real. */
+/** Real position of every object in AU (scene axes). Planets are where they really were when the page
+ * loaded (ephemeris.js); moons keep the display layout's angles round their planet, at real distances. */
 export const TRUE_AU = {}
 for (const o of OBJECTS) {
   if (o.scene_mode === 'deep_space') {
     TRUE_AU[o.id] = skyToScene(o.ra_deg, o.dec_deg, o.distance_ly * AU_PER_LY)
   } else if (!o.parent) {
-    const a = o.orbit_au ? orbitAngle(o) : 0
-    TRUE_AU[o.id] = [o.orbit_au * Math.cos(a), 0, -o.orbit_au * Math.sin(a)]
+    TRUE_AU[o.id] = o.orbit_elements ? eclipticToScene(heliocentric(o)) : [0, 0, 0] // the Sun at the centre
   }
 }
 for (const o of OBJECTS.filter((x) => x.parent)) {

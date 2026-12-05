@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { DEEP_VIEW_DISTANCE, POSITIONS, SPRITE_SIZE, currentPosition } from './scale'
+import { CELESTIAL_NORTH, DEEP_VIEW_DISTANCE, POSITIONS, SPRITE_SIZE, currentPosition } from './scale'
 import { fade } from './fade'
 import { useStore } from '../store'
 import { headOn, nearness, stepFocus } from './lod'
@@ -131,9 +131,11 @@ export default function NebulaCloud({ obj, texture }) {
   const geometry = useMemo(() => buildCloud(obj, texture.image), [obj, texture])
   const uniforms = useMemo(() => ({ projScale: { value: 1 }, sizeScale: { value: 1 }, opacity: { value: 0 } }), [])
   const position = POSITIONS[obj.id]
-  // Face Earth (the Sun, at the origin) so the fly-to view matches the photo.
+  // Face Earth (the Sun, at the origin) so the fly-to view matches the photo, with the photo's top
+  // (north on the sky) towards the celestial north pole, so it lines up with the stars behind it.
   const quaternion = useMemo(() => {
     const o = new THREE.Object3D()
+    o.up.set(...CELESTIAL_NORTH)
     o.position.set(...position)
     o.lookAt(0, 0, 0)
     return o.quaternion.clone()

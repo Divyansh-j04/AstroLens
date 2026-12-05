@@ -134,16 +134,16 @@ All training images, chat texts and scene pictures are free-licence (public doma
 - Most training photos are processed archive images (Hubble, Webb, spacecraft); phone photos through a small telescope may score lower, and sideways photos are harder.
 - The chat knows only its 124 documents, and answers depend on Groq's free service. Rate limits are counted per running copy of the Vercel function, so they are approximate; Groq's own daily limit is the final ceiling.
 - The first photo or typed command downloads the browser models (16.1 MB classifier, 23.0 MB MiniLM; `browser_export_check.json`), so it is slow on a weak connection. The browser MiniLM is 8-bit, which changes one typed-command decision out of 47 compared with the server.
-- The normal 3D view compresses sizes and distances; in the true view, small bodies and far pictures are drawn larger than real so they stay visible. The planets do not move along their orbits.
+- The normal 3D view compresses sizes and distances; in the true view, small bodies and far pictures are drawn larger than real so they stay visible. The planets are where they really were when the page loaded (NASA JPL's approximate orbital elements, worked out in the browser) and stay there; they do not move along their orbits. In the normal view they sit at their real angle round the Sun on round, flat orbits; in the true view at their real position, while the orbit lines are still circles. The moons are still spread round their planets as a display choice.
 
 ## Future scope
 
 Ideas for making the scene more realistic, roughly in order. Times are rough estimates.
 
-1. **Real positions (next, about 3.5-4.5 hours).** Place the planets and moons where they really are when the page loads (no time slider), computed in the browser from NASA JPL's approximate orbital elements for the planets and mean orbital elements for the moons, and checked against JPL Horizons. With it:
-   - turn the background stars and deep-sky objects by 23.4 degrees so the Solar System's plane is the ecliptic: planets then line up with the zodiac, and Earth's axis (already tilted) points at Polaris;
-   - draw moon orbits in their real planes: Uranus's moons round its tipped equator, Triton's steep backwards orbit, the Moon close to the ecliptic;
-   - in the "True distances" view, real distances from the Sun on oval (elliptical) orbits.
+1. **Real positions (in progress).** Done: the planets are placed where they really are when the page loads, and the background stars and deep-sky objects are turned by 23.4 degrees so the Solar System's plane is the ecliptic (planets line up with the zodiac, and Earth's tilted axis points at Polaris). Still to do (about 2 hours):
+   - the moons where they really are, on orbits in their real planes: Uranus's moons round its tipped equator, Triton's steep backwards orbit, the Moon close to the ecliptic;
+   - in the "True distances" view, oval (elliptical) orbit lines;
+   - a check against JPL Horizons, written to a results file.
 2. **Sharper planet maps.** Planets use 1024-pixel maps while the moons use 2048; Solar System Scope also offers larger versions under the same licence.
 3. **Earth details.** A cloud layer, city lights on the night side, sunlight glinting off the oceans and a thin blue glow at the edge; coloured haze glows for Venus, Mars and Titan.
 4. **Milky Way background.** An all-sky panorama (for example ESA's Gaia map) lined up with the real sky.

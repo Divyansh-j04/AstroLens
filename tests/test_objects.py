@@ -70,6 +70,17 @@ def test_axis_tilts_match_nasa_fact_sheets():
     assert all(o.tidally_locked for o in objects.values() if o.parent)
 
 
+def test_every_planet_has_orbit_elements_matching_its_distance():
+    objects = load_objects()
+    planets = [o for o in objects if o.orbit_au and not o.parent]
+    assert len(planets) == 8
+    for p in planets:
+        assert p.orbit_elements, p.id
+        assert abs(p.orbit_elements.a[0] - p.orbit_au) / p.orbit_au < 0.01, p.id  # semi-major axis = mean distance
+        assert 0 <= p.orbit_elements.e[0] < 0.21, p.id  # Mercury's orbit is the most oval
+    assert all(o.orbit_elements is None for o in objects if not o.orbit_au)  # the Sun, moons, deep sky
+
+
 def test_uranus_rings_lie_between_the_planet_and_its_moons():
     objects = {o.id: o for o in load_objects()}
     uranus = objects["uranus"]
