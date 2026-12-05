@@ -1,0 +1,183 @@
+{
+  "description": "Positions from src/scene/ephemeris.js (JPL approximate planet elements, JPL satellite mean elements) compared with JPL Horizons at the same moment",
+  "date_utc": "2026-12-05T06:23:40.503Z",
+  "worst_planet_angle_deg": 0.074,
+  "worst_moon_angle_deg": 157.36,
+  "rows": [
+    {
+      "id": "mercury",
+      "kind": "planet",
+      "seen_from": "sun",
+      "angle_deg": 0.005,
+      "distance_error_pct": 0
+    },
+    {
+      "id": "venus",
+      "kind": "planet",
+      "seen_from": "sun",
+      "angle_deg": 0,
+      "distance_error_pct": 0
+    },
+    {
+      "id": "earth",
+      "kind": "planet",
+      "seen_from": "sun",
+      "angle_deg": 0.001,
+      "distance_error_pct": 0
+    },
+    {
+      "id": "mars",
+      "kind": "planet",
+      "seen_from": "sun",
+      "angle_deg": 0.003,
+      "distance_error_pct": 0
+    },
+    {
+      "id": "jupiter",
+      "kind": "planet",
+      "seen_from": "sun",
+      "angle_deg": 0.025,
+      "distance_error_pct": -0.04
+    },
+    {
+      "id": "saturn",
+      "kind": "planet",
+      "seen_from": "sun",
+      "angle_deg": 0.074,
+      "distance_error_pct": 0.01
+    },
+    {
+      "id": "uranus",
+      "kind": "planet",
+      "seen_from": "sun",
+      "angle_deg": 0,
+      "distance_error_pct": -0.03
+    },
+    {
+      "id": "neptune",
+      "kind": "planet",
+      "seen_from": "sun",
+      "angle_deg": 0.009,
+      "distance_error_pct": 0
+    },
+    {
+      "id": "moon",
+      "kind": "moon",
+      "seen_from": "earth",
+      "angle_deg": 3.37,
+      "distance_error_pct": -1.31
+    },
+    {
+      "id": "phobos",
+      "kind": "moon",
+      "seen_from": "mars",
+      "angle_deg": 113.19,
+      "distance_error_pct": -0.77
+    },
+    {
+      "id": "deimos",
+      "kind": "moon",
+      "seen_from": "mars",
+      "angle_deg": 131.99,
+      "distance_error_pct": 0
+    },
+    {
+      "id": "io",
+      "kind": "moon",
+      "seen_from": "jupiter",
+      "angle_deg": 72.06,
+      "distance_error_pct": -0.25
+    },
+    {
+      "id": "europa",
+      "kind": "moon",
+      "seen_from": "jupiter",
+      "angle_deg": 74.38,
+      "distance_error_pct": -1.16
+    },
+    {
+      "id": "ganymede",
+      "kind": "moon",
+      "seen_from": "jupiter",
+      "angle_deg": 71.87,
+      "distance_error_pct": -0.15
+    },
+    {
+      "id": "callisto",
+      "kind": "moon",
+      "seen_from": "jupiter",
+      "angle_deg": 17.93,
+      "distance_error_pct": -0.07
+    },
+    {
+      "id": "mimas",
+      "kind": "moon",
+      "seen_from": "saturn",
+      "angle_deg": 18.6,
+      "distance_error_pct": -1.11
+    },
+    {
+      "id": "enceladus",
+      "kind": "moon",
+      "seen_from": "saturn",
+      "angle_deg": 5.71,
+      "distance_error_pct": 0.43
+    },
+    {
+      "id": "rhea",
+      "kind": "moon",
+      "seen_from": "saturn",
+      "angle_deg": 157.36,
+      "distance_error_pct": -0.14
+    },
+    {
+      "id": "titan",
+      "kind": "moon",
+      "seen_from": "saturn",
+      "angle_deg": 150.43,
+      "distance_error_pct": 0.7
+    },
+    {
+      "id": "iapetus",
+      "kind": "moon",
+      "seen_from": "saturn",
+      "angle_deg": 140.86,
+      "distance_error_pct": -3.9
+    },
+    {
+      "id": "ariel",
+      "kind": "moon",
+      "seen_from": "uranus",
+      "angle_deg": 0.12,
+      "distance_error_pct": 0.07
+    },
+    {
+      "id": "titania",
+      "kind": "moon",
+      "seen_from": "uranus",
+      "angle_deg": 0.05,
+      "distance_error_pct": -0.06
+    },
+    {
+      "id": "oberon",
+      "kind": "moon",
+      "seen_from": "uranus",
+      "angle_deg": 0.09,
+      "distance_error_pct": -0.06
+    },
+    {
+      "id": "miranda",
+      "kind": "moon",
+      "seen_from": "uranus",
+      "angle_deg": 1.4,
+      "distance_error_pct": -0.04
+    },
+    {
+      "id": "triton",
+      "kind": "moon",
+      "seen_from": "neptune",
+      "angle_deg": 122.94,
+      "distance_error_pct": 0
+    }
+  ]
+}

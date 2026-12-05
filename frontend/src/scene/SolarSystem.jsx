@@ -4,7 +4,7 @@ import { useCursor, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
 import { OBJECTS } from '../objects'
 import { useStore } from '../store'
-import { POSITIONS, displayRadius, orbitAngle, orbitRadius, ringEdges, spinAxis } from './scale'
+import { MOON_DIRECTION, MOON_ORBIT_NORMAL, POSITIONS, displayRadius, orbitRadius, ringEdges, spinAxis } from './scale'
 import { fade } from './fade'
 import { glowTexture } from './glow'
 import ObjectLabel from './ObjectLabel'
@@ -98,14 +98,16 @@ function Body({ obj, texture, ringPicture }) {
     [obj, ringPicture],
   )
   // Tilt: the body's own up (its spin axis) turned to its real pole. Moons keep one face to their
-  // planet: the map's 0 degree longitude (the middle of the map, which a sphere puts on its +x side)
-  // points at the planet. Angles in radians.
-  const tilt = useMemo(
-    () => (obj.tidally_locked ? new THREE.Quaternion() : new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(...spinAxis(obj)))),
-    [obj],
-  )
+  // planet: their up is their orbit's axis, and the map's 0 degree longitude (the middle of the map,
+  // which a sphere puts on its +x side) points at the planet.
+  const tilt = useMemo(() => {
+    if (!obj.tidally_locked) return new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(...spinAxis(obj)))
+    const towardsPlanet = new THREE.Vector3(...MOON_DIRECTION[obj.id]).negate()
+    const up = new THREE.Vector3(...MOON_ORBIT_NORMAL[obj.id])
+    const side = new THREE.Vector3().crossVectors(towardsPlanet, up)
+    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(towardsPlanet, up, side))
+  }, [obj])
   const spinRate = obj.tidally_locked ? 0 : ((2 * Math.PI) / (Math.abs(obj.rotation_hours) * 3600)) * SPIN_TIME_SCALE
-  const lockedFacing = obj.tidally_locked ? orbitAngle(obj) + Math.PI : 0 // looking back towards the planet
   const keep = (name) => (m) => {
     if (m) materials.current[name] = m
   }
@@ -139,7 +141,6 @@ function Body({ obj, texture, ringPicture }) {
     <group ref={group} position={POSITIONS[obj.id]}>
       <group quaternion={tilt}>
       <mesh
-        rotation-y={lockedFacing}
         ref={(m) => {
           spin.current = m
           if (m) occluders.set(obj.id, m)
@@ -191,6 +192,12 @@ function OrbitRing({ obj }) {
   const line = useRef()
   const radius = orbitRadius(obj)
   const center = obj.parent ? POSITIONS[obj.parent] : [0, 0, 0]
+  // a moon's orbit lies across its real axis (Uranus's moons round its tipped equator, Triton's backwards
+  // and steep); the planets' orbits are drawn flat on the ecliptic
+  const plane = useMemo(
+    () => new THREE.Quaternion().setFromUnitVectors(UP, new THREE.Vector3(...(MOON_ORBIT_NORMAL[obj.id] ?? [0, 1, 0]))),
+    [obj],
+  )
   const geometry = useMemo(() => {
     const points = Array.from({ length: 160 }, (_, i) => {
       const a = (i / 160) * Math.PI * 2
@@ -213,7 +220,7 @@ function OrbitRing({ obj }) {
     }
   })
   return (
-    <lineLoop ref={line} geometry={geometry} position={center}>
+    <lineLoop ref={line} geometry={geometry} position={center} quaternion={plane}>
       <lineBasicMaterial ref={material} color="#8fa3c7" transparent depthWrite={false} />
     </lineLoop>
   )

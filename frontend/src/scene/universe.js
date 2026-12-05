@@ -11,8 +11,8 @@
 
 import * as THREE from 'three'
 import { OBJECTS, OBJECTS_BY_ID } from '../objects'
-import { SPRITE_SIZE, orbitAngle, skyToScene } from './scale'
-import { eclipticToScene, heliocentric } from './ephemeris'
+import { SPRITE_SIZE, skyToScene } from './scale'
+import { eclipticToScene, heliocentric, moonOffsetKm } from './ephemeris'
 
 export const AU_KM = 149597870.7
 export const AU_PER_LY = 63241.077
@@ -29,8 +29,8 @@ export const view = {
   labelHidden: {}, // object id -> true when its name would pile up on what it orbits (the body still shows)
 }
 
-/** Real position of every object in AU (scene axes). Planets are where they really were when the page
- * loaded (ephemeris.js); moons keep the display layout's angles round their planet, at real distances. */
+/** Real position of every object in AU (scene axes): planets and moons where they really were when the
+ * page loaded (ephemeris.js), deep-sky objects at their real distance in their direction on the sky. */
 export const TRUE_AU = {}
 for (const o of OBJECTS) {
   if (o.scene_mode === 'deep_space') {
@@ -40,10 +40,8 @@ for (const o of OBJECTS) {
   }
 }
 for (const o of OBJECTS.filter((x) => x.parent)) {
-  const [px, py, pz] = TRUE_AU[o.parent]
-  const d = o.orbit_km / AU_KM
-  const a = orbitAngle(o)
-  TRUE_AU[o.id] = [px + d * Math.cos(a), py, pz - d * Math.sin(a)]
+  const offset = moonOffsetKm(o, OBJECTS_BY_ID[o.parent])
+  TRUE_AU[o.id] = TRUE_AU[o.parent].map((v, k) => v + offset[k] / AU_KM)
 }
 
 /** Real radius in AU (planets, moons, the Sun). */

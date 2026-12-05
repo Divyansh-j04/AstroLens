@@ -36,6 +36,36 @@ class OrbitElements(BaseModel):
     node_deg: tuple[float, float]
 
 
+class MoonElements(BaseModel):
+    """A moon's mean orbit from JPL's "Planetary Satellite Mean Elements" table (ssd.jpl.nasa.gov/sats/elem/).
+
+    Angles in degrees at the epoch. The reference plane (frame) is the ecliptic (our Moon), the moon's Laplace
+    plane (its pole given here), or the planet's equator (its pole is the planet's pole_ra_deg / pole_dec_deg).
+    For the Laplace and equatorial frames the node is measured from where that plane crosses Earth's equator.
+    Periods: P the orbit (days); apsis and node how long the orbit takes to turn round once (years, 0 = none).
+    """
+
+    frame: Literal["ecliptic", "laplace", "equatorial"]
+    epoch_jd: float
+    a_km: float = Field(gt=0)
+    e: float = Field(ge=0, lt=1)
+    w_deg: float  # argument of periapsis
+    M_deg: float  # mean anomaly
+    i_deg: float = Field(ge=0, le=180)  # above 90 = the moon goes round backwards (Triton)
+    node_deg: float  # longitude of the ascending node
+    period_days: float = Field(gt=0)
+    apsis_years: float = Field(ge=0)
+    node_years: float = Field(ge=0)
+    plane_pole_ra_deg: float | None = Field(default=None, ge=0, lt=360)  # Laplace frame only
+    plane_pole_dec_deg: float | None = Field(default=None, ge=-90, le=90)
+
+    @model_validator(mode="after")
+    def check_laplace_pole(self) -> "MoonElements":
+        if (self.frame == "laplace") != (self.plane_pole_ra_deg is not None and self.plane_pole_dec_deg is not None):
+            raise ValueError("the Laplace frame (and only it) needs plane_pole_ra_deg and plane_pole_dec_deg")
+        return self
+
+
 class SpaceObject(BaseModel):
     """One of the 20 objects AstroLens knows about."""
 
@@ -59,6 +89,7 @@ class SpaceObject(BaseModel):
     orbit_elements: OrbitElements | None = None  # planets only: where they are on any date
     parent: str | None = None
     orbit_km: float | None = Field(default=None, gt=0)
+    moon_elements: MoonElements | None = None  # moons only: where they are on any date
     # Spin (IAU WGCCRE 2015): the Sun and planets give their north pole's direction on the sky (J2000) and
     # their sidereal rotation period (negative = turning backwards); the moons all keep one face to their planet.
     pole_ra_deg: float | None = Field(default=None, ge=0, lt=360)

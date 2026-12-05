@@ -12,10 +12,9 @@
  */
 import { OBJECTS, OBJECTS_BY_ID } from '../objects'
 import { layout } from './layout'
-import { equatorialToScene, heliocentric } from './ephemeris'
+import { equatorialToScene, heliocentric, moonOffsetKm, moonOrbitNormal } from './ephemeris'
 
 const DEG = Math.PI / 180
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)) // spreads a planet's moons round it so none line up
 
 // Solar-system mode (square-root compression of sizes and distances)
 export const SUN_RADIUS = 3 // the Sun is shrunk the most, so it does not swallow Mercury
@@ -23,7 +22,6 @@ const RADIUS_PER_SQRT_KM = 0.0075 // radius = 0.0075 x sqrt(radius_km): Earth 0.
 const ORBIT_START = 6 // orbit = 6 + 10 x sqrt(AU): Mercury 12, Earth 16, Neptune 61
 const ORBIT_PER_SQRT_AU = 10
 const MOON_ORBIT_PER_SQRT_KM = 0.004 // Moon gap above Earth's surface = 0.004 x sqrt(orbit_km)
-const MOON_ANGLE = 2.0 // where the Moon sits on its orbit (radians), a display choice
 const MIN_MOON_RADIUS = 0.06 // tiny moons (Phobos 11 km, Deimos 6 km) are enlarged to stay visible
 // Saturn's rings are a picture whose edges sit at these multiples of the planet's radius
 const RING_PICTURE_EDGES = { saturn: [1.25, 2.3] }
@@ -114,26 +112,32 @@ export function orbitRadius(obj) {
 }
 
 /**
- * Angle (radians) of a planet round the Sun, or of a moon round its planet; shared with universe.js.
- * A planet's angle is its real ecliptic longitude when the page loaded (ephemeris.js), measured from
- * the March equinox direction (+x) counter-clockwise seen from ecliptic north (+y).
+ * Angle (radians) of a planet round the Sun: its real ecliptic longitude when the page loaded
+ * (ephemeris.js), measured from the March equinox direction (+x) counter-clockwise seen from ecliptic north (+y).
  */
-export function orbitAngle(obj) {
-  if (obj.parent) {
-    // a planet's moons are spread round it by the golden angle, nearest first (one moon: MOON_ANGLE)
-    const siblings = OBJECTS.filter((o) => o.parent === obj.parent).sort((a, b) => a.orbit_km - b.orbit_km)
-    return MOON_ANGLE + siblings.indexOf(obj) * GOLDEN_ANGLE
-  }
+function orbitAngle(obj) {
   const [x, y] = heliocentric(obj)
   return Math.atan2(y, x)
 }
 
+const unit = (v) => v.map((x) => x / Math.hypot(...v))
+
+/** Where a moon really is from its planet when the page loaded, as a unit vector (scene axes); shared with universe.js. */
+export const MOON_DIRECTION = Object.fromEntries(
+  OBJECTS.filter((o) => o.parent).map((o) => [o.id, unit(moonOffsetKm(o, OBJECTS_BY_ID[o.parent]))]),
+)
+
+/** The axis a moon's orbit turns about (scene axes, unit vector): its orbit lies in the plane across it. */
+export const MOON_ORBIT_NORMAL = Object.fromEntries(
+  OBJECTS.filter((o) => o.parent).map((o) => [o.id, moonOrbitNormal(o, OBJECTS_BY_ID[o.parent])]),
+)
+
 function solarPosition(obj) {
   if (obj.parent) {
-    const [px, py, pz] = solarPosition(OBJECTS_BY_ID[obj.parent])
+    // the real direction from the planet, at the compressed distance
+    const p = solarPosition(OBJECTS_BY_ID[obj.parent])
     const d = orbitRadius(obj)
-    const angle = orbitAngle(obj)
-    return [px + d * Math.cos(angle), py, pz - d * Math.sin(angle)]
+    return p.map((v, k) => v + d * MOON_DIRECTION[obj.id][k])
   }
   if (!obj.orbit_au) return [0, 0, 0] // the Sun sits at the centre
   const angle = orbitAngle(obj)

@@ -81,6 +81,19 @@ def test_every_planet_has_orbit_elements_matching_its_distance():
     assert all(o.orbit_elements is None for o in objects if not o.orbit_au)  # the Sun, moons, deep sky
 
 
+def test_every_moon_has_mean_elements_matching_its_distance():
+    objects = load_objects()
+    for m in (o for o in objects if o.parent):
+        el = m.moon_elements
+        assert el, m.id
+        assert abs(el.a_km - m.orbit_km) / m.orbit_km < 0.01, m.id
+    assert all(o.moon_elements is None for o in objects if not o.parent)
+    by_id = {o.id: o for o in objects}
+    assert by_id["moon"].moon_elements.frame == "ecliptic"
+    assert by_id["triton"].moon_elements.i_deg > 90  # Triton orbits backwards
+    assert by_id["iapetus"].moon_elements.i_deg > 7  # tilted well away from Saturn's rings
+
+
 def test_uranus_rings_lie_between_the_planet_and_its_moons():
     objects = {o.id: o for o in load_objects()}
     uranus = objects["uranus"]
