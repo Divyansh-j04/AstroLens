@@ -2,41 +2,41 @@
   "script": "frontend/scripts/check-live.mjs",
   "site": "https://astrolens-rho.vercel.app",
   "checked": "2026-12-05",
-  "page_load_ms": 13316,
+  "page_load_ms": 5930,
   "photo_saturn": {
     "card": "Saturn",
-    "first_upload_to_card_ms": 9071,
+    "first_upload_to_card_ms": 6350,
     "pass": true
   },
   "photo_person": {
     "classifier_alone_said": "jupiter 0.4974",
     "face_message_shown": true,
     "stayed_unknown": true,
-    "ms": 565,
+    "ms": 163,
     "pass": true
   },
   "photo_cat": {
     "unknown_shown": true,
-    "ms": 500,
+    "ms": 121,
     "pass": true
   },
   "command": {
     "text": "take me to the red planet",
     "card": "Mars",
-    "ms_to_card": 5115,
+    "ms_to_card": 5100,
     "pass": true
   },
   "chat": {
     "question": "Why is Mars red?",
-    "ms": 11190,
-    "answer": "Mars looks red because iron in its rocks and dust oxidizes, or rusts, giving the surface a reddish hue 123.",
+    "ms": 6863,
+    "answer": "Mars looks red because iron in its rocks and dust oxidizes, or rusts, giving the surface a reddish hue. The iron minerals in the Martian soil react with oxygen, forming iron oxide that coats the ground and dust that is stirred into the thin atmosphere. This rusted dust makes the planet appear mostly red from afar. 12",
     "refused": false,
-    "sources": 3,
+    "sources": 2,
     "pass": true
   },
   "chat_off_topic": {
     "question": "Who won the 2022 football World Cup?",
-    "ms": 1395,
+    "ms": 1195,
     "answer": "I don't know from my sources.",
     "refused": true,
     "sources": 0,
@@ -44,7 +44,7 @@
   },
   "command_not_included": {
     "text": "pluto",
-    "ms": 1596,
+    "ms": 1304,
     "answer": "I don't know from my sources.",
     "refused": true,
     "sources": 0,
